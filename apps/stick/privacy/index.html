@@ -21,13 +21,14 @@
 
     <article class="policy">
       <h1>Stick privacy policy</h1>
-      <p class="meta">Effective date: 25 November 2026 · Developer: Sidharth Sreekumar</p>
+      <p class="meta">Effective date: 3 December 2026 · Developer: Sidharth Sreekumar</p>
 
       <h2>Summary</h2>
       <p>
-        Stick is a habit app that keeps <strong>everything on your phone</strong>. It has
-        <strong>no internet permission</strong>, so it cannot send your data anywhere. There is no
-        account, no ads, no analytics and no tracking. I, the developer, never see your data.
+        Stick is a habit app that keeps <strong>everything you create on your phone</strong>. There is
+        no account and no ads. Stick sends anonymous usage counts to PostHog to help improve the app,
+        never your habits, notes or clips. You can turn this off in Settings. Purchases of Stick Pro
+        are handled by Google Play.
       </p>
 
       <h2>What Stick stores</h2>
@@ -36,13 +37,15 @@
         <li>your habit: its name, emoji, tiny version, your reason for starting and your reminder time;</li>
         <li>your answers to the two setup questions (when and why you usually stop);</li>
         <li>the days you checked in, your attempts and the app's settings;</li>
-        <li>voice and video clips you choose to record as messages to your future self.</li>
+        <li>voice and video clips you choose to record as messages to your future self;</li>
+        <li>if you buy Stick Pro: whether you have Pro, which plan, and when Stick last checked with Google Play.</li>
       </ul>
 
       <h2>Where it is stored</h2>
       <p>
-        On your phone only, in Stick's private app storage. Stick does not upload, share or sell any
-        of it, and it does not use any third-party service that collects data.
+        On your phone only, in Stick's private app storage. Your habits, clips and check-ins never
+        leave your phone. Stick does not upload, share or sell them. For the anonymous usage counts
+        Stick sends, see the <a href="#analytics">Anonymous usage analytics</a> section below.
       </p>
       <p>
         Stick also reads your phone's maker and time zone, on the phone, to show the right
@@ -52,16 +55,44 @@
         Your data stays on your phone until you delete it or uninstall Stick.
       </p>
 
+      <h2 id="analytics">Anonymous usage analytics</h2>
+      <p>
+        Stick sends anonymous usage counts to <strong>PostHog</strong> (PostHog Inc., EU cloud,
+        servers in Frankfurt, Germany) under the
+        <a href="https://posthog.com/privacy" rel="noopener">PostHog privacy policy</a>. I use this
+        only to improve Stick, for example to see where people get stuck. There are no ads, no
+        selling, no profiling and no sharing with anyone else. Stick does not sign you in or link
+        the random ID to you.
+      </p>
+      <p><strong>What is sent:</strong></p>
+      <ul>
+        <li>anonymous events: app installed and opened, onboarding steps viewed, habit created (which built-in template or "custom", your answers to the two setup questions, and the reminder hour), notification permission granted or not, check-ins (day and attempt number), rescue and fresh start actions, clips recorded (type and length only), feature use (timer, replay, share card, widgets, paywall viewed, purchase plan and result) and setting changes (for example home style or reminder hour);</li>
+        <li>app state: app version, whether you have Stick Pro (yes or no), number of habits, home style, check-in style and which kinds of home-screen widget are installed;</li>
+        <li>basic device info added by PostHog: device model, Android version, locale, screen size and country estimated from your IP address;</li>
+        <li>a random anonymous ID for each install, with no name, email or account.</li>
+      </ul>
+      <p><strong>What is never sent:</strong></p>
+      <ul>
+        <li>habit names, tiny versions, "why" reasons, reminder text or anything you type;</li>
+        <li>voice or video clips, contacts or precise location;</li>
+        <li>screen recordings;</li>
+        <li>your IP address (PostHog discards it after estimating your country).</li>
+      </ul>
+      <ul>
+        <li><strong>Turn it off:</strong> go to <strong>Settings → Share anonymous usage</strong> (on by default). When it is off, nothing is sent.</li>
+        <li><strong>Retention:</strong> usage data is kept for up to 12 months, then deleted or aggregated.</li>
+        <li><strong>Deletion:</strong> turning the switch off stops new data. To ask for past data to be deleted, email <a href="mailto:oneguyatwork@gmail.com">oneguyatwork@gmail.com</a> with roughly when you installed Stick. Because the ID is anonymous, I may not be able to find your data.</li>
+      </ul>
+
       <h2>Permissions</h2>
       <ul>
         <li><strong>Camera and microphone:</strong> only while you record a clip. Nothing is recorded in the background.</li>
         <li><strong>Notifications:</strong> to show your daily reminder. Reminders are scheduled on the phone itself.</li>
         <li><strong>Run at startup:</strong> to set your reminders again after the phone restarts.</li>
         <li><strong>Vibration and keep-awake:</strong> so reminders can vibrate and arrive reliably.</li>
-        <li>
-          <strong>Network state:</strong> this permission is added by one of the libraries Stick uses.
-          Stick has no internet permission, so it cannot connect to anything or send anything.
-        </li>
+        <li><strong>Internet:</strong> only to send anonymous usage counts to PostHog (see <a href="#analytics">Anonymous usage analytics</a> above). You can turn this off in Settings.</li>
+        <li><strong>Network state:</strong> lets Stick and its libraries check if you are online.</li>
+        <li><strong>Google Play billing:</strong> lets Google Play handle Stick Pro purchases. Google Play, not Stick, talks to its servers.</li>
       </ul>
 
       <h2>Android backup</h2>
@@ -81,14 +112,36 @@
 
       <h2>Purchases</h2>
       <p>
-        A future one-time Pro unlock will be sold through Google Play. Google Play handles the payment;
-        Stick never sees your payment details.
+        Stick Pro (monthly, yearly or one-time) is sold through Google Play. Google Play processes the
+        payment and keeps the purchase records under its own privacy policy. Stick never sees your
+        payment details. On your phone, Stick stores only whether you have Pro, which plan, and when
+        it last checked with Google Play. I get no purchase data from Stick.
+      </p>
+
+      <h2>Feedback and links</h2>
+      <ul>
+        <li>
+          <strong>Suggest a feature</strong> opens your own email app with a message ready to send.
+          If you send it, the email includes your email address, because it comes from your account.
+          Stick sends nothing by itself.
+        </li>
+        <li>
+          <strong>Instagram links</strong> open Instagram or your browser, outside Stick. Stick does not
+          share anything with them.
+        </li>
+      </ul>
+
+      <h2>Day 14 card</h2>
+      <p>
+        The day 14 card image is made on your phone. It is shared only when you choose to: you pick where
+        it goes in Android's share sheet, or save it with the system file picker. The caption is copied
+        to your clipboard. Nothing is uploaded by Stick.
       </p>
 
       <h2>Children</h2>
       <p>
-        Stick is not directed at children under 13. It does not collect personal data from anyone,
-        including children.
+        Stick is not directed at children under 13. It does not knowingly collect personal data
+        from children. The anonymous usage counts are not linked to a person.
       </p>
 
       <h2>Changes</h2>
