@@ -1,7 +1,7 @@
 /**
  * MAIN APP CONTROLLER
- * Orchestrates themes, navigation, dynamic typography, interactive modals,
- * Swarm Drone simulation canvas, and toast notifications.
+ * Orchestrates navigation, ground-aware navbar inversion, interactive modals,
+ * Swarm Drone simulation canvas, clipboard copy, and toast notifications.
  */
 
 // Toast notification helper
@@ -10,18 +10,25 @@ function showToast(message, duration = 3000) {
   if (!container) {
     container = document.createElement('div');
     container.id = 'toast-container';
+    container.setAttribute('role', 'status');
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'true');
     document.body.appendChild(container);
+  } else {
+    if (!container.hasAttribute('role')) container.setAttribute('role', 'status');
+    if (!container.hasAttribute('aria-live')) container.setAttribute('aria-live', 'polite');
   }
 
   const toast = document.createElement('div');
   toast.className = 'toast';
   toast.innerHTML = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
       <polyline points="22 4 12 14.01 9 11.01"/>
     </svg>
-    <span>${message}</span>
+    <span></span>
   `;
+  toast.querySelector('span').textContent = message;
 
   container.appendChild(toast);
   window.soundEngine && window.soundEngine.playSuccess();
@@ -33,109 +40,345 @@ function showToast(message, duration = 3000) {
 }
 window.showToast = showToast;
 
-// Clipboard helper
-function copyToClipboard(text, label = 'Copied') {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast(`${label} copied to clipboard!`);
-  }).catch(() => {
-    showToast(`Copied: ${text}`);
-  });
+function selectElementText(elementId) {
+  if (!elementId) return;
+  const el = document.getElementById(elementId);
+  if (!el || !window.getSelection) return;
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  } catch (_) {}
+}
+
+function fallbackCopyText(text) {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+    const ok = document.execCommand('copy');
+    textarea.remove();
+    return Boolean(ok);
+  } catch (_) {
+    return false;
+  }
+}
+
+// Clipboard helper with honest fallback
+function copyToClipboard(text, label = 'Value', sourceElId = null) {
+  const onSuccess = () => showToast(`${label} copied to clipboard!`);
+  const onFailure = () => {
+    if (fallbackCopyText(text)) {
+      onSuccess();
+      return;
+    }
+    selectElementText(sourceElId);
+    showToast(`Couldn't copy: ${text}`);
+  };
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(onFailure);
+  } else {
+    onFailure();
+  }
 }
 window.copyToClipboard = copyToClipboard;
 
+function parseHexToRgbTuple(hex, fallback) {
+  const clean = (hex || '').replace('#', '');
+  if (clean.length !== 6) return fallback;
+  const n = parseInt(clean, 16);
+  if (Number.isNaN(n)) return fallback;
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+function drawDroneSwarmFrame(ctx, w, h, state) {
+  const {
+    drones,
+    target,
+    pulseTime = 0,
+    signalHex = '#FF5A1F',
+    inkHex = '#121110',
+    signalRgb = parseHexToRgbTuple(signalHex, '255, 90, 31'),
+    showHud = true,
+    showHint = true
+  } = state;
+
+  ctx.fillStyle = inkHex;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = `rgba(${signalRgb}, 0.12)`;
+  ctx.lineWidth = 1;
+  const gridSize = 40;
+  ctx.beginPath();
+  for (let x = gridSize; x < w; x += gridSize) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+  }
+  for (let y = gridSize; y < h; y += gridSize) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+  }
+  ctx.stroke();
+
+  const pulseRadius = 14 + Math.sin(pulseTime * 2) * 4;
+  ctx.fillStyle = signalHex;
+  ctx.fillRect(target.x - 4, target.y - 4, 8, 8);
+
+  ctx.beginPath();
+  ctx.arc(target.x, target.y, pulseRadius, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(${signalRgb}, 0.6)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.font = '12px "JetBrains Mono", monospace';
+  ctx.fillStyle = signalHex;
+  ctx.fillText('TARGET', target.x + 10, target.y - 10);
+
+  for (let idx = 0; idx < drones.length; idx++) {
+    const d = drones[idx];
+    for (let oIdx = idx + 1; oIdx < drones.length; oIdx++) {
+      const other = drones[oIdx];
+      const dist = Math.hypot(d.x - other.x, d.y - other.y);
+      if (dist < 65) {
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(other.x, other.y);
+        ctx.strokeStyle = `rgba(${signalRgb}, ${(1 - dist / 65) * 0.45})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    const distToTarget = Math.hypot(target.x - d.x, target.y - d.y);
+    if (distToTarget < 90) {
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(target.x, target.y);
+      ctx.strokeStyle = `rgba(${signalRgb}, ${(1 - distToTarget / 90) * 0.5})`;
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = signalHex;
+    ctx.fillRect(d.x - 3, d.y - 3, 6, 6);
+  }
+
+  if (showHud) {
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillStyle = signalHex;
+    ctx.fillText(`SWARM STATUS: ${drones.length} UAVs TRACKING | TARGET: (${Math.round(target.x)}, ${Math.round(target.y)})`, 14, 22);
+  }
+
+  if (showHint) {
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillStyle = `rgba(${signalRgb}, 0.85)`;
+    ctx.fillText('Drag / Click anywhere to relocate target', 14, h - 12);
+  }
+}
+window.drawDroneSwarmFrame = drawDroneSwarmFrame;
+
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Theme Management
-  const themeToggleBtn = document.getElementById('theme-toggle-btn');
-  const themes = ['midnight', 'emerald', 'amber', 'light'];
-  let currentTheme = localStorage.getItem('sdd_theme') || 'midnight';
+  // 1. Navbar ground inversion (inverts when over data-ground="ink" sections)
+  const navbarWrapper = document.querySelector('.navbar-wrapper');
+  const inkSections = Array.from(document.querySelectorAll('[data-ground="ink"]'));
+  if (navbarWrapper && inkSections.length > 0 && 'IntersectionObserver' in window) {
+    const activeInk = new Set();
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          activeInk.add(entry.target);
+        } else {
+          activeInk.delete(entry.target);
+        }
+      });
+      navbarWrapper.classList.toggle('is-inverted', activeInk.size > 0);
+    }, {
+      rootMargin: '-1px 0px -93% 0px',
+      threshold: 0
+    });
 
-  function setTheme(themeName) {
-    currentTheme = themeName;
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    localStorage.setItem('sdd_theme', currentTheme);
-    updateDrawerThemeChips();
+    inkSections.forEach((sec) => navObserver.observe(sec));
   }
 
-  function updateDrawerThemeChips() {
-    const chips = document.querySelectorAll('.drawer-theme-chip');
-    chips.forEach(chip => {
-      if (chip.dataset.themeChoice === currentTheme) {
-        chip.classList.add('active');
-      } else {
-        chip.classList.remove('active');
-      }
-    });
+  // 2. Sound Toggle (muted by default, 'M' hotkey supported, speaker/speaker-x glyph + visible label)
+  const soundToggleBtn = document.getElementById('sound-toggle-btn');
+  const drawerSoundToggleBtn = document.getElementById('drawer-sound-toggle');
+
+  const speakerMutedPaths =
+    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+  const speakerOnPaths =
+    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+
+  const updateButtonSoundContent = (btn, isMuted, size) => {
+    if (!btn) return;
+    const waiting = !isMuted && window.soundEngine && window.soundEngine.awaitingGesture;
+    const text = isMuted ? 'Sound off' : (waiting ? 'Click for sound' : 'Sound on');
+    const ariaLabel = isMuted
+      ? 'Sound off. Enable audio feedback (M)'
+      : (waiting
+        ? 'Sound is on but the browser needs a click or key press to start it'
+        : 'Sound on. Mute audio feedback (M)');
+    let svg = btn.querySelector('svg');
+    let label = btn.querySelector('span');
+    if (!svg || !label) {
+      btn.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${isMuted ? speakerMutedPaths : speakerOnPaths}</svg><span>${text}</span>`;
+    } else {
+      svg.innerHTML = isMuted ? speakerMutedPaths : speakerOnPaths;
+      label.textContent = text;
+    }
+    btn.setAttribute('aria-label', ariaLabel);
+    btn.setAttribute('title', ariaLabel);
+    btn.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
+  };
+
+  const updateSoundIcon = () => {
+    const isMuted = window.soundEngine ? window.soundEngine.isMuted : true;
+    updateButtonSoundContent(soundToggleBtn, isMuted, 16);
+    updateButtonSoundContent(drawerSoundToggleBtn, isMuted, 15);
+  };
+  window.updateSoundUI = updateSoundIcon;
+
+  const toggleSoundState = () => {
+    if (!window.soundEngine) return;
+    // The same click/key that just unlocked audio must not also mute it.
+    const unlockedAt = window.soundEngine._unlockedAt || 0;
+    if (unlockedAt && performance.now() - unlockedAt < 700) {
+      window.soundEngine._unlockedAt = 0;
+      updateSoundIcon();
+      return;
+    }
+    const muted = window.soundEngine.toggleMute();
+    updateSoundIcon();
+    showToast(muted ? 'Sound off' : 'Sound on');
+  };
+
+  updateSoundIcon();
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', toggleSoundState);
+  }
+  if (drawerSoundToggleBtn) {
+    drawerSoundToggleBtn.addEventListener('click', toggleSoundState);
   }
 
-  // Initialize theme
-  setTheme(currentTheme);
-
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const nextIdx = (themes.indexOf(currentTheme) + 1) % themes.length;
-      setTheme(themes[nextIdx]);
-      window.soundEngine && window.soundEngine.playClick();
-      showToast(`Switched theme to ${currentTheme.toUpperCase()}`);
-    });
-  }
-
-  // Mobile drawer theme chips
-  const drawerThemeChips = document.querySelectorAll('.drawer-theme-chip');
-  drawerThemeChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      const choice = chip.dataset.themeChoice;
-      if (choice && choice !== currentTheme) {
-        setTheme(choice);
-        window.soundEngine && window.soundEngine.playClick();
-        showToast(`Theme changed to ${choice.toUpperCase()}`);
-      }
-    });
+  window.addEventListener('keydown', (e) => {
+    if (
+      (e.key === 'm' || e.key === 'M') &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+    ) {
+      e.preventDefault();
+      toggleSoundState();
+    }
   });
 
-  // 2. Sound Toggle
-  const soundToggleBtn = document.getElementById('sound-toggle-btn');
-  if (soundToggleBtn) {
-    const updateSoundIcon = () => {
-      const isMuted = window.soundEngine && window.soundEngine.isMuted;
-      soundToggleBtn.innerHTML = isMuted
-        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>`
-        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
-    };
-    updateSoundIcon();
-
-    soundToggleBtn.addEventListener('click', () => {
-      const muted = window.soundEngine.toggleMute();
-      updateSoundIcon();
-      showToast(muted ? 'Sound muted' : 'Sound effects enabled');
-      if (!muted) window.soundEngine.playPop();
+  // Shared dialog focus trap & page inert helpers
+  const setPageInert = (allowedElements = []) => {
+    const allowed = new Set(allowedElements.filter(Boolean));
+    Array.from(document.body.children).forEach(child => {
+      if (child.tagName === 'SCRIPT' || child.id === 'toast-container' || allowed.has(child)) {
+        child.removeAttribute('inert');
+      } else {
+        child.setAttribute('inert', '');
+      }
     });
-  }
+  };
 
-  // 2b. Enhanced Mobile Drawer & Backdrop
+  const clearPageInert = () => {
+    Array.from(document.body.children).forEach(child => {
+      child.removeAttribute('inert');
+    });
+  };
+
+  const getFocusableElements = (container) => {
+    if (!container) return [];
+    const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter(el => {
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+  };
+
+  const handleFocusTrap = (container, e) => {
+    if (e.key !== 'Tab') return;
+    const focusables = getFocusableElements(container);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  // 2b. Enhanced Mobile Drawer & Backdrop (focus management + inert + Tab trap)
   const mobileToggleBtn = document.getElementById('mobile-menu-toggle');
   const mobileDrawer = document.getElementById('mobile-drawer');
   const mobileDrawerBackdrop = document.getElementById('mobile-drawer-backdrop');
   const mobileDrawerClose = document.getElementById('mobile-drawer-close');
+  const mobileDrawerTerminalBtn = document.getElementById('mobile-drawer-terminal-btn');
+  let lastDrawerTrigger = null;
 
-  const closeMobileDrawer = () => {
+  const closeMobileDrawer = (restoreFocus = true) => {
     if (mobileDrawer) mobileDrawer.classList.remove('open');
     if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.remove('open');
-    if (mobileToggleBtn) mobileToggleBtn.classList.remove('open');
+    if (mobileToggleBtn) {
+      mobileToggleBtn.classList.remove('open');
+      mobileToggleBtn.setAttribute('aria-expanded', 'false');
+    }
     document.body.style.overflow = '';
+    clearPageInert();
+    if (restoreFocus) {
+      const returnTarget = lastDrawerTrigger || mobileToggleBtn;
+      if (returnTarget && typeof returnTarget.focus === 'function') {
+        returnTarget.focus();
+      }
+    }
   };
 
   const openMobileDrawer = () => {
+    lastDrawerTrigger = (document.activeElement instanceof HTMLElement && document.activeElement !== document.body)
+      ? document.activeElement
+      : mobileToggleBtn;
     if (mobileDrawer) mobileDrawer.classList.add('open');
     if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.add('open');
-    if (mobileToggleBtn) mobileToggleBtn.classList.add('open');
+    if (mobileToggleBtn) {
+      mobileToggleBtn.classList.add('open');
+      mobileToggleBtn.setAttribute('aria-expanded', 'true');
+    }
     document.body.style.overflow = 'hidden';
+    setPageInert([mobileDrawer, mobileDrawerBackdrop]);
+    requestAnimationFrame(() => {
+      if (mobileDrawerClose) {
+        mobileDrawerClose.focus();
+      } else {
+        const focusables = getFocusableElements(mobileDrawer);
+        if (focusables[0]) focusables[0].focus();
+      }
+    });
   };
 
   if (mobileToggleBtn && mobileDrawer) {
     mobileToggleBtn.addEventListener('click', () => {
       const isOpen = mobileDrawer.classList.contains('open');
       if (isOpen) {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
       } else {
         openMobileDrawer();
       }
@@ -144,96 +387,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (mobileDrawerClose) {
       mobileDrawerClose.addEventListener('click', () => {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
         window.soundEngine && window.soundEngine.playClick();
       });
     }
 
     if (mobileDrawerBackdrop) {
       mobileDrawerBackdrop.addEventListener('click', () => {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
       });
     }
 
     const mobileLinks = mobileDrawer.querySelectorAll('.mobile-nav-link');
     mobileLinks.forEach(link => {
       link.addEventListener('click', () => {
-        closeMobileDrawer();
+        closeMobileDrawer(false);
       });
     });
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
-        closeMobileDrawer();
-      }
-    });
-  }
-
-  // 3. Dynamic Typing Effect in Hero
-  const typingTarget = document.getElementById('hero-typed-text');
-  if (typingTarget) {
-    const phrases = [
-      "Scalable Backend Microservices",
-      "Java 18+ & Spring Boot Architecture",
-      "Low-Latency gRPC & Distributed Systems",
-      "High-Scale Airline Integrations (Riyadh Air)",
-      "AWS Cloud & JFR Performance Engineering"
-    ];
-
-    let phraseIdx = 0;
-    let charIdx = 0;
-    let isDeleting = false;
-    let typeSpeed = 70;
-
-    function typeLoop() {
-      const currentPhrase = phrases[phraseIdx];
-
-      if (isDeleting) {
-        typingTarget.textContent = currentPhrase.substring(0, charIdx - 1);
-        charIdx--;
-        typeSpeed = 35;
-      } else {
-        typingTarget.textContent = currentPhrase.substring(0, charIdx + 1);
-        charIdx++;
-        typeSpeed = 75;
-      }
-
-      if (!isDeleting && charIdx === currentPhrase.length) {
-        typeSpeed = 1800; // Pause at end of phrase
-        isDeleting = true;
-      } else if (isDeleting && charIdx === 0) {
-        isDeleting = false;
-        phraseIdx = (phraseIdx + 1) % phrases.length;
-        typeSpeed = 400;
-      }
-
-      setTimeout(typeLoop, typeSpeed);
-    }
-    typeLoop();
-  }
-
-  // 4. Skills Category Filtering
-  const skillFilters = document.querySelectorAll('.skills-filter-bar .filter-btn');
-  const skillCards = document.querySelectorAll('.skill-card');
-
-  skillFilters.forEach(btn => {
-    btn.addEventListener('click', () => {
-      window.soundEngine && window.soundEngine.playHover();
-      skillFilters.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const category = btn.dataset.category;
-      skillCards.forEach(card => {
-        if (category === 'all' || card.dataset.category === category) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
+    if (mobileDrawerTerminalBtn) {
+      mobileDrawerTerminalBtn.addEventListener('click', () => {
+        closeMobileDrawer(false);
+        if (window.interactiveTerminalInstance) {
+          window.interactiveTerminalInstance.toggle(true);
         }
       });
-    });
-  });
+    }
 
-  // 5. Active Navbar Highlighting on Scroll
+    window.addEventListener('keydown', (e) => {
+      if (!mobileDrawer.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMobileDrawer(true);
+      } else if (e.key === 'Tab') {
+        handleFocusTrap(mobileDrawer, e);
+      }
+    });
+  }
+
+  // 3. Active Navbar Highlighting on Scroll
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-link');
 
@@ -253,20 +445,22 @@ document.addEventListener('DOMContentLoaded', () => {
         link.classList.add('active');
       }
     });
-  });
+  }, { passive: true });
 
-  // 6. Drone Swarm Interactive Simulation Modal
+  // 4. Drone Swarm Interactive Simulation Modal (focus management + inert + Tab trap)
   const openDroneBtn = document.getElementById('open-drone-sim-btn');
   const droneModal = document.getElementById('drone-modal');
   const closeDroneBtn = document.getElementById('close-drone-modal');
 
   let droneSimAnimationId = null;
   let simAbortController = null;
+  let lastDroneTrigger = null;
 
   function closeDroneModal() {
     if (!droneModal) return;
     droneModal.classList.remove('open');
     document.body.style.overflow = '';
+    clearPageInert();
     if (droneSimAnimationId) {
       cancelAnimationFrame(droneSimAnimationId);
       droneSimAnimationId = null;
@@ -275,14 +469,30 @@ document.addEventListener('DOMContentLoaded', () => {
       simAbortController.abort();
       simAbortController = null;
     }
+    const returnTarget = lastDroneTrigger || openDroneBtn;
+    if (returnTarget && typeof returnTarget.focus === 'function') {
+      returnTarget.focus();
+    }
   }
 
   function openDroneModal() {
     if (!droneModal) return;
+    lastDroneTrigger = (document.activeElement instanceof HTMLElement && document.activeElement !== document.body)
+      ? document.activeElement
+      : openDroneBtn;
     window.soundEngine && window.soundEngine.playClick();
     droneModal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    setPageInert([droneModal]);
     initDroneSwarmSimulation();
+    requestAnimationFrame(() => {
+      if (closeDroneBtn) {
+        closeDroneBtn.focus();
+      } else {
+        const focusables = getFocusableElements(droneModal);
+        if (focusables[0]) focusables[0].focus();
+      }
+    });
   }
 
   if (openDroneBtn && droneModal) {
@@ -302,8 +512,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && droneModal && droneModal.classList.contains('open')) {
+    if (!droneModal || !droneModal.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
       closeDroneModal();
+    } else if (e.key === 'Tab') {
+      handleFocusTrap(droneModal, e);
     }
   });
 
@@ -322,9 +536,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const { signal } = simAbortController;
 
     const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Correctly obtain element bounds, supporting clientWidth and getBoundingClientRect
     const rect = canvas.getBoundingClientRect();
     let w = canvas.clientWidth || rect.width || 600;
     let h = canvas.clientHeight || rect.height || 280;
@@ -347,7 +560,6 @@ document.addEventListener('DOMContentLoaded', () => {
       target.y = Math.max(25, Math.min(h - 25, (clientY - cr.top) * scaleY));
     };
 
-    // User interaction: mouse drag & touch tracking
     canvas.addEventListener('mousedown', (e) => {
       isDragging = true;
       setTargetFromPos(e.clientX, e.clientY);
@@ -381,7 +593,6 @@ document.addEventListener('DOMContentLoaded', () => {
       isDragging = false;
     }, { signal });
 
-    // Dynamic resize handler
     window.addEventListener('resize', () => {
       const newRect = canvas.getBoundingClientRect();
       const newW = canvas.clientWidth || newRect.width || 600;
@@ -411,29 +622,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let pulseTime = 0;
 
+    const rootStyles = getComputedStyle(document.documentElement);
+    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#FF5A1F';
+    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#121110';
+    const signalRgb = parseHexToRgbTuple(signalHex, '255, 90, 31');
+
     function simLoop() {
       pulseTime += 0.05;
 
-      // Dark tactical canvas background
-      ctx.fillStyle = '#060a14';
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle radar grid
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
-      ctx.lineWidth = 1;
-      const gridSize = 40;
-      ctx.beginPath();
-      for (let x = gridSize; x < w; x += gridSize) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-      }
-      for (let y = gridSize; y < h; y += gridSize) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-      }
-      ctx.stroke();
-
-      // Autonomous target patrol motion when user is not manually dragging
       if (!isDragging) {
         target.x += target.vx;
         target.y += target.vy;
@@ -441,33 +637,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (target.y < 30 || target.y > h - 30) target.vy *= -1;
       }
 
-      // Draw target indicator with pulsing surveillance ring
-      const pulseRadius = 14 + Math.sin(pulseTime * 2) * 4;
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, pulseRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Target text badge
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillText('TARGET', target.x + 8, target.y - 8);
-
-      // Update and draw drones
       drones.forEach((d, idx) => {
-        // Cohesion & target attraction vector
         const dx = target.x - d.x;
         const dy = target.y - d.y;
         d.vx += dx * 0.0012;
         d.vy += dy * 0.0012;
 
-        // Separation from peers (collision avoidance)
         for (let oIdx = 0; oIdx < drones.length; oIdx++) {
           if (idx !== oIdx) {
             const other = drones[oIdx];
@@ -481,13 +656,11 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // Boundary damping
         if (d.x < 25) d.vx += 0.2;
         if (d.x > w - 25) d.vx -= 0.2;
         if (d.y < 25) d.vy += 0.2;
         if (d.y > h - 25) d.vy -= 0.2;
 
-        // Speed clamping
         const speed = Math.hypot(d.vx, d.vy);
         if (speed > 2.8) {
           d.vx = (d.vx / speed) * 2.8;
@@ -496,53 +669,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         d.x += d.vx;
         d.y += d.vy;
-
-        // Draw drone mesh line to nearest neighbors (avoid duplicate line draws)
-        for (let oIdx = idx + 1; oIdx < drones.length; oIdx++) {
-          const other = drones[oIdx];
-          const dist = Math.hypot(d.x - other.x, d.y - other.y);
-          if (dist < 65) {
-            ctx.beginPath();
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(other.x, other.y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 65) * 0.35})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-
-        // Target tracking lock-lines from nearest UAVs
-        const distToTarget = Math.hypot(dx, dy);
-        if (distToTarget < 90) {
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(target.x, target.y);
-          ctx.strokeStyle = `rgba(244, 63, 94, ${(1 - distToTarget / 90) * 0.25})`;
-          ctx.lineWidth = 0.6;
-          ctx.setLineDash([3, 3]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        // Draw Drone Node with glowing core
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#00f2fe';
-        ctx.shadowColor = '#00f2fe';
-        ctx.shadowBlur = 6;
-        ctx.fill();
-        ctx.shadowBlur = 0;
       });
 
-      // Telemetry Status Header
-      ctx.font = '11px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`SWARM STATUS: ${numDrones} UAVs TRACKING | TARGET: (${Math.round(target.x)}, ${Math.round(target.y)}) | MODE: AUTONOMOUS`, 14, 22);
-
-      // Interactive Hint Footer
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-      ctx.fillText('• Drag / Click anywhere to relocate target position', 14, h - 12);
+      drawDroneSwarmFrame(ctx, w, h, {
+        drones,
+        target,
+        pulseTime,
+        signalHex,
+        inkHex,
+        signalRgb,
+        showHud: true,
+        showHint: true
+      });
 
       droneSimAnimationId = requestAnimationFrame(simLoop);
     }

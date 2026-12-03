@@ -1,7 +1,7 @@
 /**
  * INTERACTIVE DISTRIBUTED SYSTEM & JVM OBSERVABILITY HUB
- * Simulates Verteil Technologies & Riyadh Air High-Scale Backend Architecture
- * Showcases: Spring Boot, gRPC, OAuth2/JWT, Redis Caching, JFR Profiling & AWS
+ * Simulates the Verteil Connector Request Path (Riyadh Air & Pegasus Airlines)
+ * Showcases: EntryGate, Offer / Order mgmt, v1 REST & v3 gRPC Connectors, IATA NDC 21.3 -> VDC, JFR
  */
 
 class SystemSimulator {
@@ -9,29 +9,46 @@ class SystemSimulator {
     this.container = document.getElementById('system-simulator');
     if (!this.container) return;
 
+    this.selectedAirline = 'riyadh'; // 'riyadh' | 'pegasus'
+    this.selectedConnector = 'v1';   // 'v1' | 'v3'
     this.isSpikeActive = false;
-    this.requestCount = 14280;
-    this.baseRps = 180;
-    this.currentRps = 180;
-    this.p99Latency = 14.2; // ms
-    this.cacheHitRate = 94.6; // %
-    this.activeWorkers = 12;
+    this.simulatedLatency = 248; // ms
 
-    this.activeTab = 'stream'; // 'stream', 'proto', 'jfr'
-    this.logInterval = null;
-    this.activeStep = 0;
+    this.activeTab = 'stream'; // 'stream' | 'proto' | 'jfr'
+    this.flowTimers = [];
+
+    this.airlines = {
+      riyadh: {
+        name: 'Riyadh Air',
+        node: 'riyadh',
+        baseLatency: { v1: 248, v3: 218 }
+      },
+      pegasus: {
+        name: 'Pegasus',
+        node: 'pegasus',
+        baseLatency: { v1: 242, v3: 212 }
+      }
+    };
+
+    this.connectorLabels = {
+      v1: 'v1 REST',
+      v3: 'v3 gRPC'
+    };
 
     this.init();
   }
 
   init() {
     this.bindEvents();
-    this.startBackgroundMetrics();
     const output = document.getElementById('telemetry-log');
     if (output) output.innerHTML = '';
     this.streamLogsHtml = '';
-    this.appendLog("INITIALIZE", "INFO", "Listening on gRPC channel 0.0.0.0:50051...");
-    this.appendLog("SYSTEM INITIALIZED", "INFO", "Riyadh Air NDC Gateway v2.4 online. gRPC channels established.");
+    this.syncRouteUI();
+    this.appendLog(
+      'SIMULATED',
+      'INFO',
+      'Connector path ready. Choose Riyadh Air or Pegasus, select v1 REST or v3 gRPC, and click "Send a flight search".'
+    );
   }
 
   bindEvents() {
@@ -59,48 +76,131 @@ class SystemSimulator {
       });
     }
 
-    // Tab switching
-    const tabBtns = document.querySelectorAll('.telemetry-tabs .tab-btn');
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    // Airline segmented toggle
+    const airlineBtns = Array.from(this.container.querySelectorAll('.sim-seg-btn[data-airline]'));
+    airlineBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const airline = btn.dataset.airline;
+        if (!this.airlines[airline] || airline === this.selectedAirline) return;
         window.soundEngine && window.soundEngine.playHover();
-        tabBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.switchTab(btn.dataset.tab);
+        this.selectedAirline = airline;
+        airlineBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        this.syncRouteUI();
+      });
+    });
+
+    // Connector version segmented toggle
+    const connectorBtns = Array.from(this.container.querySelectorAll('.sim-seg-btn[data-connector]'));
+    connectorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const conn = btn.dataset.connector;
+        if (!this.connectorLabels[conn] || conn === this.selectedConnector) return;
+        window.soundEngine && window.soundEngine.playHover();
+        this.selectedConnector = conn;
+        connectorBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        this.syncRouteUI();
+      });
+    });
+
+    // Tab switching + ARIA tablist keyboard navigation
+    const tabBtns = Array.from(document.querySelectorAll('.telemetry-tabs .tab-btn'));
+    const activateTabBtn = (btn, moveFocus = false) => {
+      tabBtns.forEach((b) => {
+        const isTarget = b === btn;
+        b.classList.toggle('active', isTarget);
+        b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        b.setAttribute('tabindex', isTarget ? '0' : '-1');
+      });
+      if (moveFocus) btn.focus();
+      this.switchTab(btn.dataset.tab, btn.id);
+    };
+
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        window.soundEngine && window.soundEngine.playHover();
+        activateTabBtn(btn, false);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+        window.soundEngine && window.soundEngine.playHover();
+        activateTabBtn(tabBtns[nextIdx], true);
       });
     });
 
     // Node click inspection
-    const archNodes = document.querySelectorAll('.arch-node');
-    archNodes.forEach(node => {
+    const archNodes = this.container.querySelectorAll('.arch-node');
+    archNodes.forEach((node) => {
       node.addEventListener('click', () => {
         window.soundEngine && window.soundEngine.playHover();
-        archNodes.forEach(n => n.classList.remove('active'));
+        archNodes.forEach((n) => {
+          n.classList.remove('active');
+          n.setAttribute('aria-pressed', 'false');
+        });
         node.classList.add('active');
+        node.setAttribute('aria-pressed', 'true');
         this.inspectNode(node.dataset.node);
       });
     });
   }
 
-  simulateRequest() {
-    const traceId = Math.random().toString(36).substring(2, 10);
-    const routes = ['RUH ✈ LHR', 'DXB ✈ JED', 'RUH ✈ JFK', 'DMM ✈ CDG'];
-    const selectedRoute = routes[Math.floor(Math.random() * routes.length)];
+  syncRouteUI() {
+    const airlineInfo = this.airlines[this.selectedAirline];
+    const connLabel = this.connectorLabels[this.selectedConnector];
+    const base = airlineInfo.baseLatency[this.selectedConnector];
+    this.simulatedLatency = this.isSpikeActive ? base + 74 : base;
 
-    this.animatePacketFlow();
-    this.appendLog(`TRACE [${traceId}]`, "INFO", `Inbound NDC FlightSearch: ${selectedRoute} | Auth: Bearer JWT (OAuth 2.0 valid)`);
-    
-    setTimeout(() => {
-      const isCacheHit = Math.random() < 0.88;
-      if (isCacheHit) {
-        this.appendLog(`TRACE [${traceId}]`, "METRIC", `Redis Cache HIT for key 'avail:${selectedRoute}' -> 0.8ms response`);
-      } else {
-        this.appendLog(`TRACE [${traceId}]`, "WARN", `Redis Cache MISS -> Invoking gRPC FareEngine via Protobuf stub`);
-        this.appendLog(`TRACE [${traceId}]`, "INFO", `gRPC stream received: 14 available cabin classes from PostgreSQL replicas`);
+    const badgeEl = document.getElementById('sim-route-badge');
+    if (badgeEl) {
+      badgeEl.textContent = `${airlineInfo.name} · ${connLabel}`;
+    }
+
+    const riyadhNode = this.container.querySelector('.arch-node[data-node="riyadh"]');
+    const pegasusNode = this.container.querySelector('.arch-node[data-node="pegasus"]');
+    if (riyadhNode) riyadhNode.classList.toggle('is-route-target', this.selectedAirline === 'riyadh');
+    if (pegasusNode) pegasusNode.classList.toggle('is-route-target', this.selectedAirline === 'pegasus');
+
+    this.updateMetricDisplays();
+  }
+
+  simulateRequest() {
+    const airlineInfo = this.airlines[this.selectedAirline];
+    const connLabel = this.connectorLabels[this.selectedConnector];
+    const base = airlineInfo.baseLatency[this.selectedConnector];
+    const spikeOffset = this.isSpikeActive ? 74 : 0;
+    this.simulatedLatency = base + spikeOffset;
+
+    this.animatePacketFlow(airlineInfo.node);
+    this.updateMetricDisplays();
+
+    const summary = `Search · ${airlineInfo.name} · ${connLabel} · NDC 21.3 → VDC · ${this.simulatedLatency} ms (simulated)`;
+    this.appendLog('TRACE', 'METRIC', summary);
+
+    // F4: show the result next to the button (the log can be far below it on
+    // phones), and on small screens bring the request path into view.
+    const inline = document.getElementById('sim-inline-status');
+    if (inline) inline.textContent = `Search sent · ${airlineInfo.name} · ${connLabel} · NDC 21.3 → VDC · ${this.simulatedLatency} ms (simulated)`;
+    if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+      const topo = this.container.querySelector('.sim-topology');
+      if (topo) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        topo.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       }
-      this.requestCount++;
-      this.updateMetricDisplays();
-    }, 350);
+    }
   }
 
   toggleTrafficSpike(btn) {
@@ -108,106 +208,181 @@ class SystemSimulator {
     if (this.isSpikeActive) {
       window.soundEngine && window.soundEngine.playSpike();
       btn.classList.add('active-spike');
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Stop Load Spike`;
-      this.currentRps = 4850;
-      this.p99Latency = 24.8;
-      this.activeWorkers = 48;
-      this.appendLog("LOAD SPIKE TRIGGERED", "WARN", "Simulating 4,800+ concurrent NDC partner requests. ArgoCD autoscaler scaling pods 12 -> 48.");
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Stop load spike</span>`;
+      this.appendLog('LOAD SPIKE', 'WARN', 'Simulated 4,850 req/s burst across Spring Boot pods (12 → 48).');
     } else {
       window.soundEngine && window.soundEngine.playClick();
       btn.classList.remove('active-spike');
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Simulate Load Spike`;
-      this.currentRps = 185;
-      this.p99Latency = 13.9;
-      this.activeWorkers = 12;
-      this.appendLog("TRAFFIC NORMALIZED", "INFO", "Load reduced. Pod count stabilizing. Latency p99 < 15ms.");
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Simulate load spike</span>`;
+      this.appendLog('TRAFFIC NORMALIZED', 'INFO', 'Simulated load returned to baseline (12 pods).');
     }
-    this.updateMetricDisplays();
+    this.syncRouteUI();
   }
 
   simulateJFRDump() {
-    this.switchTab('jfr');
+    const jfrBtn = document.getElementById('tab-jfr');
     const tabBtns = document.querySelectorAll('.telemetry-tabs .tab-btn');
-    tabBtns.forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === 'jfr');
+    tabBtns.forEach((b) => {
+      const isJfr = b.dataset.tab === 'jfr';
+      b.classList.toggle('active', isJfr);
+      b.setAttribute('aria-selected', isJfr ? 'true' : 'false');
+      b.setAttribute('tabindex', isJfr ? '0' : '-1');
     });
-
-    this.appendLog("JFR PROFILER", "METRIC", "Java Flight Recorder snapshot recorded: 0 memory leaks detected. ZGC pause time: 0.42ms.");
+    this.switchTab('jfr', jfrBtn ? jfrBtn.id : 'tab-jfr');
+    this.appendLog('JFR PROFILER', 'METRIC', 'Simulated JFR snapshot: 0 memory leaks, ZGC pause 0.45ms.');
   }
 
-  animatePacketFlow() {
-    const nodes = document.querySelectorAll('.arch-node');
-    nodes.forEach((node, index) => {
-      setTimeout(() => {
-        node.classList.add('active');
-        setTimeout(() => {
-          node.classList.remove('active');
-        }, 300);
-      }, index * 120);
+  clearPacketFlow() {
+    this.flowTimers.forEach((id) => clearTimeout(id));
+    this.flowTimers = [];
+    this.container.querySelectorAll('.arch-node.is-hop').forEach((el) => el.classList.remove('is-hop'));
+    this.container.querySelectorAll('.flow-path.is-flow-active').forEach((el) => el.classList.remove('is-flow-active'));
+  }
+
+  animatePacketFlow(providerNode) {
+    this.clearPacketFlow();
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const getNode = (name) => this.container.querySelector(`.arch-node[data-node="${name}"]`);
+    const getPaths = (step) => Array.from(this.container.querySelectorAll(`.flow-path[data-flow-step="${step}"]`));
+
+    const branchSuffix = providerNode === 'riyadh' ? '4a' : '4b';
+
+    // Outbound: client -> EntryGate -> Offer / Order mgmt -> Connector -> chosen provider
+    // Return: provider -> Connector -> Offer / Order mgmt -> EntryGate -> client (as VDC)
+    const steps = [
+      { node: 'client', paths: [] },
+      { node: 'entrygate', paths: ['out-1'] },
+      { node: 'mgmt', paths: ['out-2'] },
+      { node: 'connector', paths: ['out-3'] },
+      { node: providerNode, paths: [`out-${branchSuffix}`] },
+      { node: 'connector', paths: [`ret-${branchSuffix}`] },
+      { node: 'mgmt', paths: ['ret-3'] },
+      { node: 'entrygate', paths: ['ret-2'] },
+      { node: 'client', paths: ['ret-1'] }
+    ];
+
+    if (reducedMotion) {
+      steps.forEach((s) => {
+        const n = getNode(s.node);
+        if (n) n.classList.add('is-hop');
+        s.paths.forEach((p) => getPaths(p).forEach((el) => el.classList.add('is-flow-active')));
+      });
+      this.flowTimers.push(setTimeout(() => this.clearPacketFlow(), 900));
+      return;
+    }
+
+    const totalMs = 1350;
+    const stepDelay = Math.floor((totalMs - 220) / steps.length);
+
+    steps.forEach((step, idx) => {
+      const t = setTimeout(() => {
+        this.container.querySelectorAll('.arch-node.is-hop').forEach((el) => el.classList.remove('is-hop'));
+        const nodeEl = getNode(step.node);
+        if (nodeEl) nodeEl.classList.add('is-hop');
+        step.paths.forEach((p) => getPaths(p).forEach((el) => el.classList.add('is-flow-active')));
+      }, idx * stepDelay);
+      this.flowTimers.push(t);
     });
+
+    this.flowTimers.push(setTimeout(() => this.clearPacketFlow(), totalMs));
   }
 
   inspectNode(nodeName) {
     const details = {
-      'gateway': "AWS API Gateway + OAuth 2.0 Interceptor: Standardizes external Riyadh Air NDC requests, validates JWT claims, and implements token bucket rate limiting.",
-      'spring': "Spring Boot 3.x Microservice (Java 18+): High-throughput reactive orchestrator handling data retrieval, payload transformation, and async worker dispatch.",
-      'redis': "Redis Cluster: Sub-millisecond distributed cache for flight schedules, fare availability cache, and distributed rate limiting counters.",
-      'grpc': "gRPC Inter-service Mesh: Protobuf-based binary RPC replacing legacy REST for internal microservice calls. Latency reduced by ~45%.",
-      'postgres': "PostgreSQL Replicas: ACID-compliant relational storage for airline booking states, partner audit logs, and transaction ledgers."
+      client: "The travel seller who sent the search. Gets the answer in VDC format.",
+      entrygate: "Front door for Verteil's clients. Takes the request and passes it to offer or order management.",
+      mgmt: "Decides what to ask the airline for, and calls the connector.",
+      connector: "My part. One per airline, in two versions: v1 over REST, and v3 over gRPC for internal use. Calls the airline's NDC provider, takes the IATA NDC 21.3 response and unifies it into VDC.",
+      riyadh: "Riyadh Air's NDC provider. Answers in IATA NDC 21.3.",
+      pegasus: "Pegasus Airlines' NDC provider. Answers in IATA NDC 21.3."
     };
 
-    const text = details[nodeName] || "Microservice Component Node";
-    this.appendLog("COMPONENT INSPECTION", "INFO", `[${nodeName.toUpperCase()}] ${text}`);
+    const labels = {
+      client: 'VERTEIL CLIENT',
+      entrygate: 'ENTRYGATE',
+      mgmt: 'OFFER / ORDER MGMT',
+      connector: 'CONNECTOR',
+      riyadh: 'RIYADH AIR · NDC PROVIDER',
+      pegasus: 'PEGASUS · NDC PROVIDER'
+    };
+
+    const text = details[nodeName] || 'Connector flow node';
+    const label = labels[nodeName] || nodeName.toUpperCase();
+    const streamBtn = document.getElementById('tab-stream');
+    if (this.activeTab !== 'stream' && streamBtn) {
+      const tabBtns = document.querySelectorAll('.telemetry-tabs .tab-btn');
+      tabBtns.forEach((b) => {
+        const isStream = b.dataset.tab === 'stream';
+        b.classList.toggle('active', isStream);
+        b.setAttribute('aria-selected', isStream ? 'true' : 'false');
+        b.setAttribute('tabindex', isStream ? '0' : '-1');
+      });
+      this.switchTab('stream', streamBtn.id);
+    }
+    this.appendLog('INSPECT', 'INFO', `[${label}] ${text}`);
   }
 
-  switchTab(tab) {
+  switchTab(tab, tabId = null) {
     this.activeTab = tab;
+    // F19: the panel shows only the action that belongs to the active tab
+    const panel = document.querySelector('.sim-telemetry-panel');
+    if (panel) panel.dataset.activeTab = tab;
     const output = document.getElementById('telemetry-log');
     if (!output) return;
 
+    if (tabId) {
+      output.setAttribute('aria-labelledby', tabId);
+    }
+
+    output.setAttribute('aria-live', 'off');
+
     if (tab === 'stream') {
-      output.innerHTML = this.streamLogsHtml || `<div class="log-entry"><span class="log-level-info">[LIVE]</span> Telemetry stream active...</div>`;
+      output.innerHTML = this.streamLogsHtml || `<div class="log-entry"><span class="log-level-info">[SIMULATED]</span> Telemetry stream active.</div>`;
     } else if (tab === 'proto') {
-      output.textContent = `syntax = "proto3";
+      output.textContent = `// illustrative, not Verteil's real schema
+syntax = "proto3";
 
-package com.verteil.airline.v1;
+package connector.v3;
 
-service AirlineSearchService {
-  rpc SearchFlights (SearchRequest) returns (SearchResponse);
-  rpc StreamAvailability (StreamRequest) returns (stream SeatUpdate);
+service AirlineConnectorV3 {
+  rpc Reissue (ReissueRequest) returns (ReissueResponse);
+  rpc DeferredTicketing (DeferredTicketingRequest) returns (DeferredTicketingResponse);
+  rpc ProcessOrderChangeNotification (OrderChangeNotificationRequest) returns (OrderChangeNotificationResponse);
 }
 
-message SearchRequest {
-  string origin = 1;
-  string destination = 2;
-  string departure_date = 3;
-  int32 passenger_count = 4;
-  string partner_id = 5; // e.g., "RIYADH_AIR"
-}
-
-message SearchResponse {
+message ReissueRequest {
   string trace_id = 1;
-  repeated FlightOption options = 2;
-  int64 processing_time_ms = 3;
+  string airline = 2;  // e.g., "RIYADH_AIR" | "PEGASUS"
+  string order_id = 3;
+}
+
+message ReissueResponse {
+  string trace_id = 1;
+  string format = 2;   // "VDC" (unified from IATA NDC 21.3)
 }`;
     } else if (tab === 'jfr') {
-      output.textContent = `=== JAVA FLIGHT RECORDER (JFR) DIAGNOSTIC DUMP ===
+      output.textContent = `=== JAVA FLIGHT RECORDER (SIMULATED SNAPSHOT) ===\nJava Flight Recorder (JFR) is the JVM's built-in profiler.
 JVM Version: OpenJDK 64-Bit Server VM (18.0.2+9)
 GC Algorithm: ZGC (Generational)
 Heap Total: 8,192 MB | Used: 2,418 MB (29.5%)
 Peak Allocation Rate: 420 MB/s
-Avg GC Pause Time: 0.38 ms (p99: 0.81 ms)
+Avg GC Pause Time: 0.45 ms (p99: 0.92 ms)
 
 [THREAD TELEMETRY]
 Virtual Threads Active: 2,840
 Carrier OS Threads: 16 (1:1 CPU affinity)
 JVM Contention Events: 0 blocked threads
-JIT Compiler: C2 Tier-4 active, 100% hot methods compiled
+JIT Compiler: C2 Tier-4 active
 
 [PROFILING OBSERVATIONS]
-- Zero memory leaks identified in Riyadh Air partner JSON parser
-- Zero heap contention in Redis serialization buffers`;
+- Zero memory leaks identified in NDC 21.3 payload mapper
+- Zero heap contention in gRPC / REST thread pools`;
     }
+
+    requestAnimationFrame(() => {
+      output.setAttribute('aria-live', 'polite');
+    });
   }
 
   appendLog(prefix, level, message) {
@@ -220,38 +395,28 @@ JIT Compiler: C2 Tier-4 active, 100% hot methods compiled
     if (level === 'METRIC') levelClass = 'log-level-metric';
 
     const logEntry = `<div class="log-entry"><span class="log-time">[${time}]</span> <span class="${levelClass}">[${prefix}]</span> ${message}</div>`;
-    
+
     if (this.activeTab === 'stream') {
-      output.innerHTML += logEntry;
+      output.insertAdjacentHTML('beforeend', logEntry);
       output.scrollTop = output.scrollHeight;
     }
 
     this.streamLogsHtml = (this.streamLogsHtml || '') + logEntry;
   }
 
-  startBackgroundMetrics() {
-    setInterval(() => {
-      if (this.isSpikeActive) {
-        this.requestCount += Math.floor(Math.random() * 80 + 50);
-        this.currentRps = Math.floor(4800 + Math.random() * 200);
-      } else {
-        this.requestCount += Math.floor(Math.random() * 4 + 1);
-        this.currentRps = Math.floor(175 + Math.random() * 15);
-      }
-      this.updateMetricDisplays();
-    }, 1200);
-  }
-
   updateMetricDisplays() {
-    const elRps = document.getElementById('metric-rps');
-    const elLatency = document.getElementById('metric-latency');
-    const elHitRate = document.getElementById('metric-hitrate');
-    const elTotalReqs = document.getElementById('metric-total-reqs');
+    const airlineInfo = this.airlines[this.selectedAirline];
+    const connLabel = this.connectorLabels[this.selectedConnector];
 
-    if (elRps) elRps.textContent = `${this.currentRps} /s`;
-    if (elLatency) elLatency.textContent = `${this.p99Latency}ms`;
-    if (elHitRate) elHitRate.textContent = `${this.cacheHitRate}%`;
-    if (elTotalReqs) elTotalReqs.textContent = this.requestCount.toLocaleString();
+    const elLatency = document.getElementById('metric-latency');
+    const elAirline = document.getElementById('metric-airline');
+    const elConnector = document.getElementById('metric-connector');
+    const elFormat = document.getElementById('metric-format');
+
+    if (elLatency) elLatency.textContent = `${this.simulatedLatency} ms`;
+    if (elAirline) elAirline.textContent = airlineInfo.name;
+    if (elConnector) elConnector.textContent = connLabel;
+    if (elFormat) elFormat.textContent = 'VDC';
   }
 }
 
