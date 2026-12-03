@@ -563,6 +563,14 @@ class SoundEngine {
 
     if (!this.isMuted) {
       this._unmuting = true;
+      // iPhone: Web Audio is silenced by the ring/silent switch unless the
+      // page's audio session is "playback" (Safari 16.4+). Only set once the
+      // visitor has chosen sound on, like a video they pressed play on.
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) { /* older browsers: no audioSession API */ }
       this.init();
       if (this.ctx && this.masterGain) {
         if (this.ctx.state === 'suspended') {
