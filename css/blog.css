@@ -1,0 +1,352 @@
+/* Pages under /blog/ (index and posts).
+   Builds on css/style.css tokens: two colours only, square corners, 1px rules. */
+
+.blog-page {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--signal);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.blog-page .wrap {
+  width: min(calc(100% - 2.5rem), 760px);
+  margin: 0 auto;
+}
+
+.blog-band {
+  padding: clamp(2rem, 6vw, 3.5rem) 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.blog-band[data-ground="ink"] {
+  background: var(--ink);
+  color: var(--signal);
+  border-bottom-color: var(--signal);
+}
+
+.blog-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.blog-crumbs a,
+.blog-page a {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.blog-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.blog-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 1rem;
+}
+
+.blog-page h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 11vw, 5rem);
+  line-height: 0.88;
+  margin: 0 0 1.25rem;
+}
+
+.blog-page h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  line-height: 0.9;
+  margin: 0 0 1rem;
+}
+
+.blog-page h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  line-height: 0.95;
+  margin: 0 0 0.5rem;
+}
+
+.blog-lede {
+  font-size: 1.1rem;
+  max-width: 60ch;
+  margin: 0 0 1.5rem;
+}
+
+.blog-meta {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.blog-toc {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  border-top: 1px solid currentColor;
+}
+
+.blog-toc li {
+  border-bottom: 1px solid currentColor;
+}
+
+.blog-toc a {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.blog-toc a:hover,
+.blog-toc a:focus-visible {
+  text-decoration: underline;
+}
+
+.blog-toc .n,
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* One step = one ruled block. */
+.step {
+  padding: 2rem 0;
+  border-top: 1px solid currentColor;
+  scroll-margin-top: 1rem;
+}
+
+.step:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.step p,
+.step li {
+  max-width: 65ch;
+}
+
+.step ol,
+.step ul {
+  padding-left: 1.25rem;
+}
+
+.step li {
+  margin-bottom: 0.4rem;
+}
+
+.note {
+  border: 1px solid currentColor;
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.note strong:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* Copyable prompt. */
+.prompt {
+  border: 1px solid currentColor;
+  margin: 1.25rem 0;
+}
+
+.prompt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 0 0 1rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.copy-prompt {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 1rem;
+  border: 0;
+  border-left: 1px solid currentColor;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-ground="ink"] .copy-prompt {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.copy-prompt:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.prompt pre {
+  margin: 0;
+  padding: 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.fix-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.fix-list > li {
+  padding: 1.5rem 0;
+  border-top: 1px solid currentColor;
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+}
+
+.checklist li {
+  padding: 0.6rem 0 0.6rem 2rem;
+  border-bottom: 1px solid currentColor;
+  position: relative;
+}
+
+.checklist li::before {
+  content: "□";
+  font-family: var(--font-mono);
+  position: absolute;
+  left: 0;
+}
+
+.blog-cta {
+  display: block;
+  border: 1px solid currentColor;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  margin-top: 1rem;
+}
+
+/* Blog index list. */
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid currentColor;
+}
+
+.post-list li {
+  border-bottom: 1px solid currentColor;
+}
+
+.post-list a {
+  display: block;
+  padding: 1.25rem 0;
+  text-decoration: none;
+}
+
+.post-list a:hover h2,
+.post-list a:focus-visible h2 {
+  text-decoration: underline;
+}
+
+.post-list h2 {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  margin: 0.4rem 0;
+}
+
+.post-list p {
+  margin: 0;
+}
+
+.blog-footer {
+  padding: 1.5rem 0 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.blog-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.blog-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#steps-title {
+  margin-bottom: 2rem;
+}
+
+.step .checklist {
+  padding-left: 0;
+}
+
+/* Breadcrumb: centre the 44px link and the trailing text on one line. */
+.blog-crumbs {
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.blog-crumbs > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+/* Post cards: only the title is heavy; summary stays body weight. */
+.post-list a {
+  font-weight: 400;
+}
+
+.post-list p {
+  font-weight: 400;
+  max-width: 60ch;
+}
+
+/* The band above already draws a rule; don't double it. */
+.post-list {
+  border-top: 0;
+}
+.post-list li:last-child {
+  border-bottom: 0;
+}

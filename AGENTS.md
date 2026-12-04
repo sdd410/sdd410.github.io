@@ -36,9 +36,13 @@ This repository contains the interactive portfolio and engineering showcase for 
 │   └── <app>/index.html       # One page per app (Apps section on the home page links here)
 │       ├── privacy/index.html # That app's privacy policy (the URL given to Google Play)
 │       └── terms/index.html   # That app's terms of service (optional Play field)
+├── blog/
+│   ├── index.html             # Blog index (linked from the home footer); add each new post to .post-list
+│   └── <slug>/index.html      # One page per post, e.g. /blog/claude-phone-reel/ (Instagram reel DM link)
 ├── css/
 │   ├── style.css              # Two-colour poster tokens (--signal, --ink), page grid, ruled panels, responsive grid
-│   └── apps.css               # Styles only for /apps/ pages (app page, privacy policy)
+│   ├── apps.css               # Styles only for /apps/ pages (app page, privacy policy)
+│   └── blog.css               # Styles only for /blog/ pages (two-colour, ruled, copyable prompt blocks)
 └── js/
     ├── audio.js               # Synthesized Web Audio API sound designer (SoundEngine)
     ├── system-simulator.js    # Verteil connector flow (Riyadh Air & Pegasus / gRPC / JFR) interactive telemetry hub
