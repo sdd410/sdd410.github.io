@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Control Claude Code on your laptop from your phone · Sidharth Sreekumar</title>
+  <meta name="description" content="A step-by-step guide to Claude Code Remote Control: start a session on your laptop, scan a QR code, and keep coding from the Claude app on your phone. Commands, settings, security and fixes.">
+  <meta name="author" content="Sidharth Sreekumar">
+  <meta property="og:title" content="Control Claude Code on your laptop from your phone">
+  <meta property="og:description" content="Claude Code Remote Control, step by step: one command on the laptop, one QR scan on the phone. Every command included.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#FF5A1F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/blog.css">
+</head>
+<body class="blog-page">
+  <nav class="blog-crumbs wrap" aria-label="Breadcrumb">
+    <a href="/">← Sidharth Sreekumar</a>
+    <span>/ <a href="/blog/">Blog</a> / Claude Remote Control</span>
+  </nav>
+
+  <main>
+    <header class="blog-band">
+      <div class="wrap">
+        <p class="blog-kicker">Guide · Claude Code · Laptop + Phone</p>
+        <h1>Control Claude Code on your laptop from your phone</h1>
+        <p class="blog-lede">
+          Start a task on your laptop, walk away, and keep steering it from the Claude app: read what it did,
+          approve the next step, send the next prompt. The code never leaves your laptop. This is
+          Claude Code's <strong>Remote Control</strong>, and it takes one command and one QR scan.
+        </p>
+        <p class="blog-meta">~10 minutes · Pro, Max, Team or Enterprise plan · Updated 5 Dec 2026</p>
+
+        <ol class="blog-toc">
+          <li><a href="#how"><span class="n">00</span> How it works (30-second version)</a></li>
+          <li><a href="#step-1"><span class="n">01</span> Install or update Claude Code</a></li>
+          <li><a href="#step-2"><span class="n">02</span> Sign in with your Claude account</a></li>
+          <li><a href="#step-3"><span class="n">03</span> Start Remote Control on the laptop</a></li>
+          <li><a href="#step-4"><span class="n">04</span> Connect from your phone</a></li>
+          <li><a href="#step-5"><span class="n">05</span> Work from the phone</a></li>
+          <li><a href="#step-6"><span class="n">06</span> Keep the laptop awake</a></li>
+          <li><a href="#step-7"><span class="n">07</span> Turn on push notifications</a></li>
+          <li><a href="#step-8"><span class="n">08</span> Come back to a session later</a></li>
+          <li><a href="#security"><span class="n">+</span> Is it safe?</a></li>
+          <li><a href="#fixes"><span class="n">+</span> If something goes wrong</a></li>
+          <li><a href="#cheatsheet"><span class="n">+</span> Cheat sheet</a></li>
+        </ol>
+      </div>
+    </header>
+
+    <section class="blog-band" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <p>
+          Claude Code keeps running on <strong>your laptop</strong>. It reads your files, runs your commands and uses
+          your local tools and MCP servers exactly as it does when you sit in front of it. Your phone is only
+          <strong>a window into that session</strong>: what you type on the phone goes to the laptop, and what Claude does
+          on the laptop shows up on the phone. The terminal, the browser (claude.ai/code) and the phone all show the same
+          conversation, in sync.
+        </p>
+        <ul>
+          <li><strong>Runs on:</strong> your laptop. Files, git, builds and tests stay there.</li>
+          <li><strong>Seen from:</strong> the Claude app (Android / iPhone) or any browser at claude.ai/code.</li>
+          <li><strong>The catch:</strong> the laptop has to stay on, online and awake, and the <code>claude</code> process has to keep running.</li>
+        </ul>
+
+        <h3 style="margin-top:2rem;">What you need</h3>
+        <ul>
+          <li>A <strong>Claude Pro, Max, Team or Enterprise</strong> plan. The free plan and API keys don't work for this.</li>
+          <li>A laptop (macOS, Linux or Windows) with your project on it.</li>
+          <li>The <strong>Claude app</strong> on your phone, signed in to the <strong>same account</strong>.</li>
+        </ul>
+        <div class="note">
+          <strong>On a Team or Enterprise plan?</strong>
+          Remote Control is off by default for organisations. An Owner has to switch on the
+          <strong>Remote Control</strong> toggle in the Claude Code admin settings (claude.ai/admin-settings/claude-code).
+          It is not available with Zero Data Retention or HIPAA setups, or when Claude Code goes through Bedrock,
+          Google Cloud, Microsoft Foundry or a custom <code>ANTHROPIC_BASE_URL</code>.
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-band" aria-labelledby="steps-title">
+      <div class="wrap">
+        <h2 id="steps-title">The steps</h2>
+
+        <!-- STEP 1 -->
+        <article class="step" id="step-1">
+          <p class="step-num">Step 01 · Laptop</p>
+          <h3>Install or update Claude Code</h3>
+          <p>Already have it? Just update, because Remote Control keeps getting fixes and new options:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Terminal · Update</span><button type="button" class="copy-prompt" aria-label="Copy update command">Copy</button></div>
+<pre>claude update
+claude --version</pre>
+          </div>
+          <p>New to Claude Code? Install it with the official installer, then open a new terminal window:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>macOS / Linux · Install</span><button type="button" class="copy-prompt" aria-label="Copy macOS and Linux install command">Copy</button></div>
+<pre>curl -fsSL https://claude.ai/install.sh | bash</pre>
+          </div>
+          <div class="prompt">
+            <div class="prompt-head"><span>Windows PowerShell · Install</span><button type="button" class="copy-prompt" aria-label="Copy Windows install command">Copy</button></div>
+<pre>irm https://claude.ai/install.ps1 | iex</pre>
+          </div>
+          <div class="note">
+            <strong>Check it worked</strong>
+            <code>claude --remote-control</code> should appear when you run <code>claude --help</code>, and
+            <code>claude remote-control --help</code> should print the Remote Control options.
+          </div>
+        </article>
+
+        <!-- STEP 2 -->
+        <article class="step" id="step-2">
+          <p class="step-num">Step 02 · Laptop</p>
+          <h3>Sign in with your Claude account</h3>
+          <p>
+            Remote Control needs a <strong>claude.ai login</strong>, not an API key. Sign in and pick the Claude account
+            (subscription) option when asked:
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Terminal · Sign in</span><button type="button" class="copy-prompt" aria-label="Copy sign-in command">Copy</button></div>
+<pre>claude auth login</pre>
+          </div>
+          <p>Or, inside a running <code>claude</code> session, type <code>/login</code>.</p>
+          <div class="note">
+            <strong>Remove API keys first</strong>
+            If <code>ANTHROPIC_API_KEY</code> or <code>ANTHROPIC_AUTH_TOKEN</code> is set in your shell, Claude Code uses
+            that instead and Remote Control refuses to start. Long-lived tokens from <code>claude setup-token</code>
+            (<code>CLAUDE_CODE_OAUTH_TOKEN</code>) don't work either. Run <code>unset ANTHROPIC_API_KEY</code> and remove it
+            from your <code>~/.zshrc</code> / <code>~/.bashrc</code> if it lives there.
+          </div>
+        </article>
+
+        <!-- STEP 3 -->
+        <article class="step" id="step-3">
+          <p class="step-num">Step 03 · Laptop</p>
+          <h3>Start Remote Control</h3>
+          <p>
+            Go to your project folder first: whatever folder you start in is the folder Claude can work on.
+            Then pick <strong>one</strong> of these three ways.
+          </p>
+
+          <p><strong>A. Dedicated server (best for "start it and walk away").</strong>
+            The terminal becomes a Remote Control server that waits for your phone. It can run several sessions at once.</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Terminal · Server mode</span><button type="button" class="copy-prompt" aria-label="Copy server mode command">Copy</button></div>
+<pre>cd ~/path/to/your-project
+claude remote-control --name "My Project"</pre>
+          </div>
+          <p>
+            The first time, it asks <code>Enable Remote Control? (y/n)</code> (type <code>y</code>), and if the folder is new
+            to Claude, whether you trust it. It then prints a link. Press the <strong>spacebar</strong> to show a QR code.
+            <code>claude rc</code> is a short alias for the same command.
+          </p>
+
+          <p><strong>B. Normal session you can also reach from the phone.</strong>
+            You keep typing in the terminal as usual, and the phone joins the same conversation.</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Terminal · Interactive + remote</span><button type="button" class="copy-prompt" aria-label="Copy interactive remote command">Copy</button></div>
+<pre>claude --remote-control "My Project"</pre>
+          </div>
+
+          <p><strong>C. Already in the middle of a session?</strong>
+            Type this into Claude Code. It hands the conversation you already have over to your phone.</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Inside Claude Code</span><button type="button" class="copy-prompt" aria-label="Copy slash command">Copy</button></div>
+<pre>/remote-control My Project</pre>
+          </div>
+          <p>
+            Choose <strong>Enable Remote Control</strong> in the dialog. <code>/rc</code> is the short form.
+            The terminal shows an <code>/rc active</code> marker while connected. Run <code>/remote-control</code>
+            again to see the link and QR code, or to disconnect the phone while the laptop session keeps going.
+          </p>
+
+          <div class="note">
+            <strong>Name your sessions</strong>
+            The name is what you'll see in the list on your phone. Without one you get something like
+            <code>myhost-graceful-unicorn</code> until your first message renames it. You can rename later with <code>/rename</code>.
+          </div>
+          <div class="note">
+            <strong>Using VS Code or the Claude desktop app?</strong>
+            Type <code>/remote-control</code> (or <code>/rc</code>) in their Claude Code prompt box. A Remote Control
+            indicator appears; there's no QR code there, so find the session by name on the phone (step 4).
+          </div>
+        </article>
+
+        <!-- STEP 4 -->
+        <article class="step" id="step-4">
+          <p class="step-num">Step 04 · Phone</p>
+          <h3>Connect from your phone</h3>
+          <p>Any one of these works:</p>
+          <ol>
+            <li><strong>Scan the QR code</strong> from the terminal with your phone camera. It opens the session in the Claude app.</li>
+            <li><strong>Open the Claude app</strong>, tap <strong>Code</strong>, and pick your session from the list. Remote Control
+              sessions have a <strong>computer icon</strong> with a <strong>green dot</strong> when the laptop is online.</li>
+            <li><strong>Open the printed link</strong> in any browser (it goes to claude.ai/code). Handy on a tablet or another computer.</li>
+          </ol>
+          <div class="note">
+            <strong>Don't have the app yet?</strong>
+            Type <code>/mobile</code> inside Claude Code on the laptop. It shows a QR code that takes your phone to the app download.
+            Sign in with the same account you used in step 2.
+          </div>
+        </article>
+
+        <!-- STEP 5 -->
+        <article class="step" id="step-5">
+          <p class="step-num">Step 05 · Phone</p>
+          <h3>Work from the phone</h3>
+          <p>Once connected, the phone is a full Claude Code client for that laptop session:</p>
+          <ul>
+            <li><strong>Send prompts.</strong> Typing <code>@</code> autocompletes file paths from the laptop.</li>
+            <li><strong>Approve or deny actions.</strong> When Claude wants to run a command or edit a file, the permission
+              prompt shows on the phone and waits until you answer.</li>
+            <li><strong>See the diff.</strong> The diff view shows the git changes on the laptop.</li>
+            <li><strong>Attach photos.</strong> Screenshots and photos go straight to Claude; other files are downloaded to the laptop and handed over as <code>@</code> file references.</li>
+            <li><strong>Switch model or effort</strong> with <code>/model</code> and <code>/effort</code>, and use
+              <code>/compact</code>, <code>/clear</code>, <code>/context</code>, <code>/usage</code>, <code>/rename</code>.
+              A few commands, like <code>/plugin</code> and <code>/resume</code>, only work on the laptop.</li>
+            <li><strong>Stop runaway work.</strong> Running subagents show up on the phone; stopping one there stops it on the laptop.</li>
+          </ul>
+          <p>A good first message to test the whole loop:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Prompt · Test from phone</span><button type="button" class="copy-prompt" aria-label="Copy test prompt">Copy</button></div>
+<pre>Give me a 5-line summary of this project: what it is, how to run it, and the last 3 git commits. Don't change any files.</pre>
+          </div>
+          <div class="note">
+            <strong>Less tapping on the go</strong>
+            If you trust the task, start the server with a more relaxed permission mode, for example
+            <code>claude remote-control --permission-mode acceptEdits</code> (file edits are auto-approved, commands still ask).
+            Use <code>plan</code> if you only want Claude to read and propose.
+          </div>
+        </article>
+
+        <!-- STEP 6 -->
+        <article class="step" id="step-6">
+          <p class="step-num">Step 06 · Laptop</p>
+          <h3>Keep the laptop awake</h3>
+          <p>
+            If the laptop sleeps, loses Wi-Fi, or you close the terminal, the session goes offline. A normal session
+            reconnects on its own when the network comes back. A <code>claude remote-control</code> server gives up after
+            about 10 minutes without network and exits.
+          </p>
+          <ul>
+            <li><strong>Plug it in</strong> and keep the lid open.</li>
+            <li><strong>macOS:</strong> wrap the command in <code>caffeinate</code> so the Mac doesn't idle-sleep while it runs:</li>
+          </ul>
+          <div class="prompt">
+            <div class="prompt-head"><span>macOS · Stay awake</span><button type="button" class="copy-prompt" aria-label="Copy caffeinate command">Copy</button></div>
+<pre>caffeinate -i claude remote-control --name "My Project"</pre>
+          </div>
+          <ul>
+            <li><strong>Windows:</strong> Settings → System → Power → set "When plugged in, put my device to sleep after" to <strong>Never</strong> while you work remotely.</li>
+            <li><strong>Over SSH / a remote server:</strong> run it inside <code>tmux</code> or <code>screen</code> so it keeps running when your SSH connection drops.</li>
+          </ul>
+          <div class="prompt">
+            <div class="prompt-head"><span>SSH · Inside tmux</span><button type="button" class="copy-prompt" aria-label="Copy tmux command">Copy</button></div>
+<pre>tmux new -s claude
+claude remote-control --name "Server project"
+# detach with Ctrl+B then D; reattach later with: tmux attach -t claude</pre>
+          </div>
+        </article>
+
+        <!-- STEP 7 -->
+        <article class="step" id="step-7">
+          <p class="step-num">Step 07 · Both</p>
+          <h3>Turn on push notifications</h3>
+          <p>So your phone buzzes when Claude needs you instead of you checking every few minutes:</p>
+          <ol>
+            <li>In the Claude app, allow notifications when it asks (or in your phone's settings).</li>
+            <li>On the laptop, inside Claude Code, run <code>/config</code>.</li>
+            <li>Turn on <strong>Push when actions required</strong> (permission prompts, questions) and, if you like,
+              <strong>Push when Claude decides</strong> (e.g. a long task finished).</li>
+          </ol>
+          <div class="note">
+            <strong>"No mobile registered"?</strong>
+            Open the Claude app once on your phone, signed in to the same account, then try again.
+            Notifications are skipped while you're actively typing in the laptop terminal.
+          </div>
+          <h3 style="margin-top:2rem;">Optional: always on</h3>
+          <p>
+            Want every Claude Code session on this laptop to be reachable from the phone without typing anything?
+            In <code>/config</code>, set <strong>Enable Remote Control for all sessions</strong> to <strong>on</strong>.
+            (The same thing in a settings file is <code>"remoteControlAtStartup": true</code> in <code>~/.claude/settings.json</code>.)
+          </p>
+        </article>
+
+        <!-- STEP 8 -->
+        <article class="step" id="step-8">
+          <p class="step-num">Step 08 · Laptop</p>
+          <h3>Come back to a session later</h3>
+          <p>Stopped the server with <code>Ctrl+C</code>, or the laptop rebooted? You have about <strong>four hours</strong> to pick it back up:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Terminal · Resume</span><button type="button" class="copy-prompt" aria-label="Copy resume command">Copy</button></div>
+<pre># same folder, last Remote Control session started here
+claude remote-control --continue
+
+# or a specific one: the ID is the part of the claude.ai/code URL after /code/
+claude remote-control --session-id &lt;id&gt;</pre>
+          </div>
+          <p>After that window, just start a new one with step 3.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="blog-band" data-ground="ink" id="security" aria-labelledby="security-title">
+      <div class="wrap">
+        <h2 id="security-title">Is it safe?</h2>
+        <ul>
+          <li><strong>No open ports.</strong> The laptop only makes outbound HTTPS connections to Anthropic (port 443). Nothing on the internet can connect in to your laptop. No port forwarding, no ngrok.</li>
+          <li><strong>Encrypted.</strong> All traffic goes through the Anthropic API over TLS, using several short-lived credentials that expire on their own.</li>
+          <li><strong>Your files stay local.</strong> Code runs and files live on your laptop. The <em>conversation</em> (messages, replies, tool activity) is stored by Anthropic while you're connected so your devices stay in sync.</li>
+          <li><strong>Your account is the key.</strong> Anyone signed in to your Claude account can steer the session, so use a strong password and 2-step login. For extra protection, turn on <strong>Require trusted devices</strong>: then only enrolled devices with a recent Face ID / fingerprint / passkey sign-in can control sessions.</li>
+          <li><strong>Permissions still apply.</strong> Claude asks before risky actions exactly as it does in the terminal. Be careful approving commands on a small screen, and avoid <code>bypassPermissions</code> mode for remote work.</li>
+        </ul>
+        <h3 style="margin-top:2rem;">Remote Control vs Claude Code on the web</h3>
+        <ul>
+          <li><strong>Remote Control:</strong> runs on <em>your</em> laptop, with your local files, tools, MCP servers and config. Needs the laptop on. Best for continuing local work from your phone.</li>
+          <li><strong>Claude Code on the web (cloud sessions):</strong> runs on Anthropic's cloud from a GitHub repo. Laptop can be off. Best for starting tasks you don't need your own machine for.</li>
+        </ul>
+        <p>Both show up in the same <strong>Code</strong> tab on the phone.</p>
+      </div>
+    </section>
+
+    <section class="blog-band" id="fixes" aria-labelledby="fixes-title">
+      <div class="wrap">
+        <h2 id="fixes-title">If something goes wrong</h2>
+        <p>Find the message you see, then do the fix. When in doubt, run <code>claude doctor</code> on the laptop.</p>
+
+        <ul class="fix-list">
+          <li>
+            <h3>"Remote Control requires a claude.ai subscription"</h3>
+            <p>You're signed in with an API key. Remove <code>ANTHROPIC_API_KEY</code> / <code>ANTHROPIC_AUTH_TOKEN</code> (and any <code>apiKeyHelper</code> setting), then sign in with your Claude account:</p>
+            <div class="prompt">
+              <div class="prompt-head"><span>Fix · Login</span><button type="button" class="copy-prompt" aria-label="Copy login fix">Copy</button></div>
+<pre>unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+claude auth login</pre>
+            </div>
+          </li>
+          <li>
+            <h3>"Remote Control isn't enabled for this account"</h3>
+            <p>Sign out and back in, update, and check:</p>
+            <div class="prompt">
+              <div class="prompt-head"><span>Fix · Re-login</span><button type="button" class="copy-prompt" aria-label="Copy re-login fix">Copy</button></div>
+<pre>claude auth logout
+claude auth login
+claude update
+claude doctor</pre>
+            </div>
+          </li>
+          <li>
+            <h3>"Disabled by your organization's policy"</h3>
+            <p>On Team / Enterprise, ask an Owner to turn on Remote Control in the Claude Code admin settings. On a personal Pro / Max plan, run <code>/status</code>: if it shows an old work organisation, log out and back in.</p>
+          </li>
+          <li>
+            <h3>"Requires feature-flag evaluation" / "only available when using api.anthropic.com"</h3>
+            <p>Something in your environment is switching it off. Unset <code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code>, <code>CLAUDE_CODE_DISABLE_FEATURE_FLAGS</code>, <code>CLAUDE_CODE_USE_BEDROCK</code> or a custom <code>ANTHROPIC_BASE_URL</code> (check <code>env</code> in <code>~/.claude/settings.json</code> too).</p>
+          </li>
+          <li>
+            <h3>Session shows offline / "Can't reach" on the phone</h3>
+            <p>The laptop slept, lost Wi-Fi, or the terminal was closed. Wake it, check the <code>claude</code> process is still running, and wait a moment: interactive sessions reconnect themselves. If the server exited, resume it with <code>claude remote-control --continue</code>.</p>
+          </li>
+          <li>
+            <h3>"Couldn't reconnect" / "Previous session is unavailable"</h3>
+            <p>Run <code>/remote-control</code> again inside the session, or start fresh with <code>claude --remote-control</code>.</p>
+          </li>
+          <li>
+            <h3>Works at home, fails at the office</h3>
+            <p>A VPN, proxy or firewall is blocking it. It only needs outbound port 443 to the Anthropic API. Record a log and look for <code>code-session</code> errors:</p>
+            <div class="prompt">
+              <div class="prompt-head"><span>Fix · Debug log</span><button type="button" class="copy-prompt" aria-label="Copy debug log command">Copy</button></div>
+<pre>claude --remote-control --debug-file claude-debug.log</pre>
+            </div>
+          </li>
+          <li>
+            <h3>"Workspace not trusted"</h3>
+            <p>Run <code>claude remote-control</code> once in a normal terminal in that folder and answer <code>y</code> to the trust question.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="blog-band" data-ground="ink" id="cheatsheet" aria-labelledby="cheat-title">
+      <div class="wrap">
+        <h2 id="cheat-title">Cheat sheet</h2>
+        <div class="prompt">
+          <div class="prompt-head"><span>All the commands</span><button type="button" class="copy-prompt" aria-label="Copy cheat sheet">Copy</button></div>
+<pre># laptop: setup
+claude update
+claude auth login
+
+# laptop: start (pick one)
+claude remote-control --name "My Project"   # server, waits for the phone (alias: claude rc)
+claude --remote-control "My Project"        # normal session + phone (alias: claude --rc)
+/remote-control My Project                  # inside a running session (alias: /rc)
+
+# server keys: Space = QR code · w = same-dir / worktree · Ctrl+C = stop
+
+# laptop: resume within ~4 hours
+claude remote-control --continue
+claude remote-control --session-id &lt;id&gt;
+
+# inside Claude Code
+/mobile    # QR code to get the Claude app
+/config    # push notifications, "Enable Remote Control for all sessions"
+/status    # check which account you're signed in to
+
+# when it breaks
+claude doctor</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-band" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title">Got it working?</h2>
+        <p>Send me a screenshot of your phone driving your laptop. I'd like to see what you're building.</p>
+        <a class="blog-cta" href="https://www.instagram.com/th3_on3guy/" rel="noopener">
+          Follow <strong>@th3_on3guy</strong> on Instagram for more Claude walkthroughs →
+        </a>
+        <p class="blog-meta" style="margin-top:1.5rem;">
+          Claude and Claude Code are made by Anthropic. This is an independent guide, not an official one.
+          Commands checked against Claude Code 2.1.336 and the official
+          <a href="https://code.claude.com/docs/en/remote-control" rel="noopener">Remote Control docs</a>; menus may change between versions.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="blog-footer">
+    <div class="wrap">
+      <a href="/blog/">All posts</a>
+      <a href="/">sidharth.dev</a>
+      <a href="https://www.instagram.com/th3_on3guy/" rel="noopener">Instagram</a>
+    </div>
+  </footer>
+
+  <script>
+    // Copy buttons: copy the <pre> under each block. Falls back to selecting the text.
+    document.querySelectorAll('.copy-prompt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = btn.closest('.prompt').querySelector('pre');
+        var text = pre.textContent;
+        var done = function (label) {
+          btn.textContent = label;
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        };
+        var selectFallback = function () {
+          var range = document.createRange();
+          range.selectNodeContents(pre);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          done(ok ? 'Copied' : 'Selected');
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { done('Copied'); }, selectFallback);
+        } else {
+          selectFallback();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

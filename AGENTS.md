@@ -38,7 +38,7 @@ This repository contains the interactive portfolio and engineering showcase for 
 │       └── terms/index.html   # That app's terms of service (optional Play field)
 ├── blog/
 │   ├── index.html             # Blog index (linked from the home footer); add each new post to .post-list
-│   └── <slug>/index.html      # One page per post, e.g. /blog/claude-phone-reel/ (Instagram reel DM link)
+│   └── <slug>/index.html      # One page per post, e.g. /blog/claude-phone-reel/, /blog/claude-remote-control/
 ├── css/
 │   ├── style.css              # Two-colour poster tokens (--signal, --ink), page grid, ruled panels, responsive grid
 │   ├── apps.css               # Styles only for /apps/ pages (app page, privacy policy)
