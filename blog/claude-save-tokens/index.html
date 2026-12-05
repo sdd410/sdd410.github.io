@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Make your Claude limits last longer: a guide to tokens · Sidharth Sreekumar</title>
-  <meta name="description" content="What a token is, why long Claude chats use up your limit so fast, and 15 habits that save tokens in the Claude app and in Claude Code. Copyable prompts and commands included.">
+  <meta name="description" content="What a token is, why long Claude chats use up your limit so fast, and 16 habits that save tokens in the Claude app and in Claude Code. Copyable prompts and commands included.">
   <meta name="author" content="Sidharth Sreekumar">
   <meta property="og:title" content="Make your Claude limits last longer">
-  <meta property="og:description" content="Tokens explained, why long chats get expensive, and 15 ways to save them in the Claude app and Claude Code.">
+  <meta property="og:description" content="Tokens explained, why long chats get expensive, and 16 ways to save them in the Claude app and Claude Code.">
   <meta property="og:type" content="article">
   <meta name="theme-color" content="#FF5A1F">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <p class="blog-lede">
           Hit "usage limit reached" before lunch? Most of the time it's not the questions you ask, it's
           <strong>how much text Claude has to read again</strong> every time you send a message. Here's what a token is,
-          why long chats get expensive, and 15 habits that make your plan go further.
+          why long chats get expensive, and 16 habits that make your plan go further.
         </p>
         <p class="blog-meta">~7 minutes · Claude app (web, desktop, phone) + Claude Code · Updated 5 Dec 2026</p>
 
@@ -38,7 +38,7 @@
           <li><a href="#tokens"><span class="n">01</span> What a token is</a></li>
           <li><a href="#expensive"><span class="n">02</span> Why long chats get expensive</a></li>
           <li><a href="#everyone"><span class="n">03</span> 6 tips for every Claude chat</a></li>
-          <li><a href="#claude-code"><span class="n">04</span> 9 tips for Claude Code</a></li>
+          <li><a href="#claude-code"><span class="n">04</span> 10 tips for Claude Code</a></li>
           <li><a href="#checklist"><span class="n">+</span> Before-you-send checklist</a></li>
           <li><a href="#cheatsheet"><span class="n">+</span> Cheat sheet</a></li>
         </ol>
@@ -173,7 +173,7 @@
 
     <section class="blog-band" data-ground="ink" id="claude-code" aria-labelledby="cc-title">
       <div class="wrap">
-        <h2 id="cc-title">9 tips for Claude Code</h2>
+        <h2 id="cc-title">10 tips for Claude Code</h2>
         <p>
           Claude Code sessions get big fast: every file it reads and every command output lands in the conversation.
           These habits keep it lean.
@@ -298,6 +298,47 @@ Static site, no build step. Run: npm start (port 3000).
             next message pays full price again. Make those changes between sessions.
           </p>
         </article>
+
+        <article class="step" id="tip-16">
+          <p class="step-num">Tip 16 · Claude Code + Antigravity</p>
+          <h3>Let Antigravity write the code</h3>
+          <p>
+            If you also use <strong>Antigravity</strong>, you can take tip 14 a step further. I built a Claude Code plugin,
+            <a href="https://github.com/sdd410/claude-agy-cowork" rel="noopener">claude-agy-cowork</a>, that splits the work:
+            <strong>Claude plans and reviews, Antigravity (<code>agy</code>) writes the code</strong>.
+          </p>
+          <ol>
+            <li><strong>Claude</strong> designs the change and splits it into small tasks.</li>
+            <li>For each task, Claude writes a short, self-contained brief and hands it to <code>agy</code>.</li>
+            <li><strong>Antigravity</strong> writes the code and the tests, on its own plan.</li>
+            <li><strong>Claude</strong> reads the diff and runs the tests. A task only counts as done once it passes.</li>
+          </ol>
+          <p>
+            The long, token-heavy part (opening files, writing code, fixing it until it compiles) runs in Antigravity,
+            so it doesn't count against your Claude limit. Claude spends tokens on the plan, the brief and the review.
+            That's not zero, but it's usually a lot less than writing everything itself.
+          </p>
+          <p>You need Antigravity installed and signed in (<code>agy --version</code> should work in your terminal). Then, inside Claude Code:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Inside Claude Code · Install</span><button type="button" class="copy-prompt" aria-label="Copy plugin install commands">Copy</button></div>
+<pre>/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace
+/plugin marketplace add sdd410/claude-agy-cowork
+/plugin install agy-workflow@agy-cowork</pre>
+          </div>
+          <p>Restart Claude Code, then switch it on only when you want the split:</p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Inside Claude Code · Switch</span><button type="button" class="copy-prompt" aria-label="Copy plugin switch commands">Copy</button></div>
+<pre>/agy-workflow on       # Claude plans and reviews, agy builds
+/agy-workflow status   # is it on?
+/agy-workflow off      # back to normal Claude Code</pre>
+          </div>
+          <div class="note">
+            <strong>Costs nothing when it's off</strong>
+            With the switch off, the plugin adds nothing to your sessions, so it's safe to leave installed.
+            Every <code>agy</code> run is logged in <code>~/.claude/agy-logs/</code> if you want to see what it did.
+          </div>
+        </article>
       </div>
     </section>
 
@@ -335,6 +376,9 @@ Esc Esc      # go back to an earlier message instead of correcting
 /model       # smaller model for routine work
 Shift+Tab    # plan mode: agree on the approach first
 @file        # point at exact files, not the whole repo
+
+# have Antigravity? let it write the code (claude-agy-cowork)
+/agy-workflow on   # Claude plans + reviews, agy builds
 
 # rule of thumb
 1,000 tokens ≈ 750 words · long chat = everything re-read every message</pre>
