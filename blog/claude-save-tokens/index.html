@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Make your Claude limits last longer: a guide to tokens · Sidharth Sreekumar</title>
+  <meta name="description" content="What a token is, why long Claude chats use up your limit so fast, and 15 habits that save tokens in the Claude app and in Claude Code. Copyable prompts and commands included.">
+  <meta name="author" content="Sidharth Sreekumar">
+  <meta property="og:title" content="Make your Claude limits last longer">
+  <meta property="og:description" content="Tokens explained, why long chats get expensive, and 15 ways to save them in the Claude app and Claude Code.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#FF5A1F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/blog.css">
+</head>
+<body class="blog-page">
+  <nav class="blog-crumbs wrap" aria-label="Breadcrumb">
+    <a href="/">← Sidharth Sreekumar</a>
+    <span>/ <a href="/blog/">Blog</a> / Save Claude tokens</span>
+  </nav>
+
+  <main>
+    <header class="blog-band">
+      <div class="wrap">
+        <p class="blog-kicker">Guide · Claude · Claude Code · Tokens</p>
+        <h1>Make your Claude limits last longer</h1>
+        <p class="blog-lede">
+          Hit "usage limit reached" before lunch? Most of the time it's not the questions you ask, it's
+          <strong>how much text Claude has to read again</strong> every time you send a message. Here's what a token is,
+          why long chats get expensive, and 15 habits that make your plan go further.
+        </p>
+        <p class="blog-meta">~7 minutes · Claude app (web, desktop, phone) + Claude Code · Updated 5 Dec 2026</p>
+
+        <ol class="blog-toc">
+          <li><a href="#tokens"><span class="n">01</span> What a token is</a></li>
+          <li><a href="#expensive"><span class="n">02</span> Why long chats get expensive</a></li>
+          <li><a href="#everyone"><span class="n">03</span> 6 tips for every Claude chat</a></li>
+          <li><a href="#claude-code"><span class="n">04</span> 9 tips for Claude Code</a></li>
+          <li><a href="#checklist"><span class="n">+</span> Before-you-send checklist</a></li>
+          <li><a href="#cheatsheet"><span class="n">+</span> Cheat sheet</a></li>
+        </ol>
+      </div>
+    </header>
+
+    <section class="blog-band" id="tokens" aria-labelledby="tokens-title">
+      <div class="wrap">
+        <h2 id="tokens-title">What a token is</h2>
+        <p>
+          A token is a <strong>chunk of text</strong>, roughly <strong>¾ of an English word</strong>, or about
+          <strong>4 characters</strong>. Claude doesn't read words or letters; it reads and writes tokens.
+        </p>
+        <ul>
+          <li><strong>1,000 tokens</strong> ≈ 750 English words ≈ a page and a half of text.</li>
+          <li>Short common words are usually one token. Long or rare words, code and numbers split into several.</li>
+          <li>Languages other than English (Malayalam, Hindi, Arabic…) usually take <strong>more tokens per word</strong>.</li>
+        </ul>
+        <p>Your usage limit counts both directions:</p>
+        <ul>
+          <li><strong>Input</strong>: your message, plus every file, image, earlier message in the chat, project instructions and tool definitions Claude has to read to answer.</li>
+          <li><strong>Output</strong>: Claude's reply, including any extended thinking it does before answering.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="blog-band" data-ground="ink" id="expensive" aria-labelledby="expensive-title">
+      <div class="wrap">
+        <h2 id="expensive-title">Why long chats get expensive</h2>
+        <p>
+          Claude has no memory between messages. To answer message 30, it reads <strong>the whole chat again</strong>:
+          messages 1 to 29, every reply, every file you pasted. So each new message costs more than the last.
+        </p>
+        <p>A rough example: a chat where every turn (your message + Claude's reply) adds about 500 tokens.</p>
+        <ul>
+          <li><strong>Message 1</strong> reads about 500 tokens.</li>
+          <li><strong>Message 10</strong> reads about 5,000.</li>
+          <li><strong>Message 30</strong> reads about 15,000, for what might be a one-line question.</li>
+          <li><strong>Across all 30 messages</strong> that adds up to over 230,000 tokens. The same 30 questions asked in three fresh chats of 10 cost about a third of that.</li>
+        </ul>
+        <p>
+          Every tip below comes down to two ideas: <strong>keep the chat short</strong> and
+          <strong>keep what goes into it small</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="blog-band" id="everyone" aria-labelledby="everyone-title">
+      <div class="wrap">
+        <h2 id="everyone-title">6 tips for every Claude chat</h2>
+        <p>These work in the Claude app on the web, desktop and phone, and in Claude Code.</p>
+
+        <article class="step" id="tip-1">
+          <p class="step-num">Tip 01 · Everyone</p>
+          <h3>Ask for the answer, not an essay</h3>
+          <p>
+            Long replies cost output tokens, and they also sit in the chat and get re-read on every later message.
+            Say the format and length in your <strong>first</strong> message so you don't need a follow-up to trim it.
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Prompt · Add to your first message</span><button type="button" class="copy-prompt" aria-label="Copy short answer instruction">Copy</button></div>
+<pre>Answer in under 150 words. No preamble, no recap at the end. Use a short list if it helps.</pre>
+          </div>
+          <div class="note">
+            <strong>Make it permanent</strong>
+            Put that line in <strong>Settings → Profile → personal preferences</strong> in the Claude app (or a Project's
+            instructions) so every chat starts with it. Keep it short: it's read in every chat too.
+          </div>
+        </article>
+
+        <article class="step" id="tip-2">
+          <p class="step-num">Tip 02 · Everyone</p>
+          <h3>Edit your message instead of sending a correction</h3>
+          <p>
+            If Claude misunderstood, don't reply "no, I meant…". That keeps the wrong answer in the history, and it
+            gets re-read forever. <strong>Edit your original message</strong> (the pencil icon on it) and send it again.
+            The failed attempt drops out of the chat.
+          </p>
+          <p>In Claude Code, press <code>Esc</code> twice to go back to an earlier message and try again from there.</p>
+        </article>
+
+        <article class="step" id="tip-3">
+          <p class="step-num">Tip 03 · Everyone</p>
+          <h3>Paste only the part that matters</h3>
+          <p>
+            Asking about one function? Paste that function, not the whole file. Asking about one clause in a contract?
+            Paste that section, not the 40-page PDF. Fewer tokens in, and the answer is usually better too.
+          </p>
+        </article>
+
+        <article class="step" id="tip-4">
+          <p class="step-num">Tip 04 · Everyone</p>
+          <h3>Batch related questions</h3>
+          <p>
+            Three questions in one message is cheaper than three messages, because the chat is read once instead of three times.
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Prompt · Batch</span><button type="button" class="copy-prompt" aria-label="Copy batch prompt">Copy</button></div>
+<pre>Three quick questions about the code below. Answer each in 2–3 lines, numbered:
+1. Why does it crash on an empty list?
+2. Is there a simpler way to write the loop?
+3. What would you name this function?</pre>
+          </div>
+        </article>
+
+        <article class="step" id="tip-5">
+          <p class="step-num">Tip 05 · Everyone</p>
+          <h3>Turn off features you aren't using</h3>
+          <p>
+            <strong>Web search</strong> pulls pages of results into the chat. <strong>Extended thinking</strong> writes a long
+            internal draft before the answer, and those thinking tokens count as output. Both are worth it for hard
+            questions; for "rewrite this sentence" they just burn your limit. Switch them off in the chat's tools / settings menu.
+          </p>
+        </article>
+
+        <article class="step" id="tip-6">
+          <p class="step-num">Tip 06 · Everyone</p>
+          <h3>Be careful with images and big PDFs</h3>
+          <p>
+            A single full-size image can cost <strong>over a thousand tokens</strong>, about as much as a page or two of
+            text. PDFs are read page by page as text <em>and</em> as images, so a long PDF can fill a big part of the chat
+            on its own.
+          </p>
+          <ul>
+            <li>Crop screenshots to the part you're asking about.</li>
+            <li>If you only need the text, copy and paste the text instead of uploading the file.</li>
+            <li>Upload only the pages you need, not the whole document.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="blog-band" data-ground="ink" id="claude-code" aria-labelledby="cc-title">
+      <div class="wrap">
+        <h2 id="cc-title">9 tips for Claude Code</h2>
+        <p>
+          Claude Code sessions get big fast: every file it reads and every command output lands in the conversation.
+          These habits keep it lean.
+        </p>
+
+        <article class="step" id="tip-7">
+          <p class="step-num">Tip 07 · Claude Code</p>
+          <h3>/clear between tasks, /compact during long ones</h3>
+          <p>
+            Finished the bug fix and moving on to something unrelated? <code>/clear</code> starts fresh, so the new task
+            doesn't pay to re-read the old one. In the middle of a long task, <code>/compact</code> replaces the history
+            with a summary. You can tell it what to keep:
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Inside Claude Code</span><button type="button" class="copy-prompt" aria-label="Copy compact command">Copy</button></div>
+<pre>/compact keep the list of files we changed and the failing test names, drop the rest</pre>
+          </div>
+        </article>
+
+        <article class="step" id="tip-8">
+          <p class="step-num">Tip 08 · Claude Code</p>
+          <h3>Check what's using your window</h3>
+          <p>
+            <code>/context</code> shows what's filling the context window right now: system prompt, tools, MCP servers,
+            memory files, messages. <code>/usage</code> shows how much of your plan's limit you've used.
+            Look before you guess.
+          </p>
+        </article>
+
+        <article class="step" id="tip-9">
+          <p class="step-num">Tip 09 · Claude Code</p>
+          <h3>Keep CLAUDE.md short</h3>
+          <p>
+            <code>CLAUDE.md</code> is loaded at the start of <strong>every</strong> session. A 2,000-line file is a
+            2,000-line tax on every task. Keep the rules Claude really needs; move long reference docs to separate files
+            and tell Claude where they are.
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>CLAUDE.md · Lean example</span><button type="button" class="copy-prompt" aria-label="Copy CLAUDE.md example">Copy</button></div>
+<pre># Project
+Static site, no build step. Run: npm start (port 3000).
+
+# Rules
+- No new dependencies.
+- Run `node -c js/*.js` before finishing.
+
+# More detail (read only when needed)
+- Architecture: docs/architecture.md
+- Style guide: docs/style.md</pre>
+          </div>
+        </article>
+
+        <article class="step" id="tip-10">
+          <p class="step-num">Tip 10 · Claude Code</p>
+          <h3>Disconnect MCP servers you don't use</h3>
+          <p>
+            Each connected MCP server adds its tool descriptions to your sessions. Five servers you used once last month
+            can cost thousands of tokens on every request. Run <code>/mcp</code> to see and disable them, and check
+            <code>/context</code> to see what each one costs.
+          </p>
+        </article>
+
+        <article class="step" id="tip-11">
+          <p class="step-num">Tip 11 · Claude Code</p>
+          <h3>Point at files, not "the whole repo"</h3>
+          <p>
+            "Look through the codebase and find the bug" makes Claude open file after file, and every one lands in the
+            conversation. Name the file and, if you know them, the lines. Typing <code>@</code> autocompletes file paths.
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Prompt · Specific</span><button type="button" class="copy-prompt" aria-label="Copy specific prompt">Copy</button></div>
+<pre>In @src/cart.js lines 40–80, the total is wrong when a coupon is applied. Find the cause and fix it. Don't read other files unless you need to.</pre>
+          </div>
+        </article>
+
+        <article class="step" id="tip-12">
+          <p class="step-num">Tip 12 · Claude Code</p>
+          <h3>Agree on a plan before it writes code</h3>
+          <p>
+            The most expensive thing in Claude Code is writing 300 lines in the wrong direction and then rewriting them.
+            Press <code>Shift+Tab</code> to switch to <strong>plan mode</strong>: Claude reads and proposes an approach
+            without editing anything. Fix the plan in a few lines of text, then let it build.
+          </p>
+        </article>
+
+        <article class="step" id="tip-13">
+          <p class="step-num">Tip 13 · Claude Code</p>
+          <h3>Send noisy work to a subagent</h3>
+          <p>
+            Searching a big codebase or reading long logs produces lots of output you only need the conclusion of.
+            A subagent does that work in its own separate context and hands back just a summary, so your main
+            conversation stays small.
+          </p>
+          <div class="prompt">
+            <div class="prompt-head"><span>Prompt · Subagent</span><button type="button" class="copy-prompt" aria-label="Copy subagent prompt">Copy</button></div>
+<pre>Use a subagent to read logs/app.log and find why the payment job failed last night. Report back only the error, the time and the likely cause, in 5 lines.</pre>
+          </div>
+        </article>
+
+        <article class="step" id="tip-14">
+          <p class="step-num">Tip 14 · Claude Code</p>
+          <h3>Match the model to the job</h3>
+          <p>
+            Use the biggest model for hard planning and tricky debugging, and a smaller one (Sonnet or Haiku) for routine
+            edits, renames and boilerplate. Switch with <code>/model</code>. Think of it as an advisor and a worker:
+            the expensive one decides, the cheaper one types.
+          </p>
+          <div class="note">
+            <strong>Switch at a task boundary</strong>
+            Changing model mid-conversation means the new model has to read the whole history from scratch
+            (see tip 15). Switch right after <code>/clear</code> or at the start of a new task.
+          </div>
+        </article>
+
+        <article class="step" id="tip-15">
+          <p class="step-num">Tip 15 · Claude Code</p>
+          <h3>Don't break the prompt cache</h3>
+          <p>
+            Claude caches the start of the conversation (system prompt, tools, CLAUDE.md, early messages), and re-reading
+            cached text is much cheaper. The cache only works if that start stays <strong>exactly the same</strong>.
+            Editing CLAUDE.md, connecting or removing MCP servers, or switching model mid-session changes it, and the
+            next message pays full price again. Make those changes between sessions.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="blog-band" id="checklist" aria-labelledby="checklist-title">
+      <div class="wrap">
+        <h2 id="checklist-title">Before-you-send checklist</h2>
+        <ul class="checklist">
+          <li>Is this a new topic? Start a new chat (or <code>/clear</code>).</li>
+          <li>Did I say how long the answer should be?</li>
+          <li>Am I correcting Claude? Edit my last message instead.</li>
+          <li>Did I paste only the part that matters?</li>
+          <li>Can I fold my next question into this one?</li>
+          <li>Do I need web search or extended thinking for this?</li>
+          <li>Is that screenshot cropped?</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="blog-band" data-ground="ink" id="cheatsheet" aria-labelledby="cheat-title">
+      <div class="wrap">
+        <h2 id="cheat-title">Cheat sheet</h2>
+        <div class="prompt">
+          <div class="prompt-head"><span>Claude Code · Token commands</span><button type="button" class="copy-prompt" aria-label="Copy cheat sheet">Copy</button></div>
+<pre># see where tokens go
+/context     # what's filling the context window
+/usage       # how much of your plan you've used
+
+# shrink the conversation
+/clear       # start fresh between unrelated tasks
+/compact     # summarise a long session (add what to keep)
+Esc Esc      # go back to an earlier message instead of correcting
+
+# spend less per request
+/mcp         # disable MCP servers you aren't using
+/model       # smaller model for routine work
+Shift+Tab    # plan mode: agree on the approach first
+@file        # point at exact files, not the whole repo
+
+# rule of thumb
+1,000 tokens ≈ 750 words · long chat = everything re-read every message</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-band" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title">Lasting longer now?</h2>
+        <p>Tell me which tip saved you the most. I'll make a reel on the best ones.</p>
+        <a class="blog-cta" href="https://www.instagram.com/th3_on3guy/" rel="noopener">
+          Follow <strong>@th3_on3guy</strong> on Instagram for more Claude walkthroughs →
+        </a>
+        <p class="blog-meta" style="margin-top:1.5rem;">
+          Claude and Claude Code are made by Anthropic. This is an independent guide, not an official one.
+          Token numbers are rough rules of thumb. Command names checked against Claude Code 2.1.337; menus change
+          between versions, so type <code>/help</code> to see the current list, and see the official
+          <a href="https://code.claude.com/docs/en/costs" rel="noopener">cost and usage docs</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="blog-footer">
+    <div class="wrap">
+      <a href="/blog/">All posts</a>
+      <a href="/">sidharth.dev</a>
+      <a href="https://www.instagram.com/th3_on3guy/" rel="noopener">Instagram</a>
+    </div>
+  </footer>
+
+  <script>
+    // Copy buttons: copy the <pre> under each block. Falls back to selecting the text.
+    document.querySelectorAll('.copy-prompt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = btn.closest('.prompt').querySelector('pre');
+        var text = pre.textContent;
+        var done = function (label) {
+          btn.textContent = label;
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        };
+        var selectFallback = function () {
+          var range = document.createRange();
+          range.selectNodeContents(pre);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          done(ok ? 'Copied' : 'Selected');
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { done('Copied'); }, selectFallback);
+        } else {
+          selectFallback();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
