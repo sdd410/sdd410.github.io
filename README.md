@@ -54,7 +54,7 @@ This website is engineered from first principles with **zero external runtime de
    - Static guide pages shared from Instagram reels. Index at `/blog/` (linked from the home footer); first post `/blog/claude-phone-reel/` walks through making a Malayalam-captioned vertical MP4 reel with the Claude phone app, with one-tap copy buttons on every prompt. Second post `/blog/claude-remote-control/` is a step-by-step guide to Claude Code Remote Control (drive a laptop session from the Claude phone app), with copyable commands, fixes and a cheat sheet. Third post `/blog/claude-save-tokens/` explains tokens, why long chats get expensive, and 16 token-saving habits for the Claude app and Claude Code (including letting Antigravity write the code via claude-agy-cowork).
 
 7. **Direct Resume Integration**:
-   - The official resume PDF (`Sidharth_Sreekumar_SWE.pdf`) is integrated with one-click download links labeled `Résumé (PDF)` across the navigation, drawer, hero, contact section, footer, and terminal.
+   - The official resume PDF (`Sidharth_Sreekumar_SWE.pdf`) is integrated with one-click download links labeled `Résumé (PDF)` across the navigation, drawer, hero, contact section, footer, and terminal. Refreshed 2026-12-06 from the updated resume; the Education section links each certificate's verification page.
 
 ---
 

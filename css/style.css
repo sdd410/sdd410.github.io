@@ -2553,6 +2553,38 @@ html.js .story-section.is-story-active .story-tick.is-current {
   line-height: 1.55;
 }
 
+.edu-cert-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 0 1.5rem;
+}
+
+.edu-cert-list li {
+  padding: 0.7rem 0;
+  line-height: 1.4;
+}
+
+.edu-cert-list a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  /* inline padding grows the tap target to >= 44px without shifting the text */
+  padding-block: 0.8rem;
+}
+
+.edu-cert-id {
+  white-space: nowrap;
+}
+
+.edu-cert-list a:hover,
+.edu-cert-list a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 /* ==========================================================================
    APPS COMPACT ROW & /apps/<app>/ SHARED TOKENS
    ========================================================================== */

@@ -407,3 +407,19 @@ Added synthesized Web Audio API sound design in `js/audio.js` (`SoundEngine`), s
   - Back at scene 1, it is inert again.
   - With reduced motion, the CTA is reachable at Tab 17 and visible.
   - 0 console errors.
+
+## Resume refresh: experience and certifications (2026-12-06, Claude)
+- **Résumé PDF:** `Sidharth_Sreekumar_SWE.pdf` now holds the updated resume. The filename stayed the same so all 6 page links and the terminal `resume` command still work. The untracked `Sidharth_Sreekumar_Resume.pdf` and `... copy.pdf` were deleted.
+- **Experience (`index.html` `#experience`, `js/terminal.js` `cmdExperience`):**
+  - The SWE card now has 9 bullets, curated from the resume's 12.
+  - It keeps the NDC 21.3 → VDC and v1 REST / v3 gRPC line that the simulator and story rely on.
+  - The NDC providers are still not named.
+  - The tech pills gain PostgreSQL.
+  - The intern card is one bullet ("promoted to production").
+- **Certifications (`.edu-certs-inline` → `ul.edu-cert-list`, `cmdEducation`):** 8 entries; 6 link to their verification pages, all checked as HTTP 200.
+  - HackerRank `/certificates/iframe/<id>` links were normalised to `/certificates/<id>`.
+  - Coursera utm parameters were stripped.
+  - `c32908f94c4e` is assumed to be SQL (Intermediate).
+  - LearnTube (credential ID LT-T882-6YFQ) and Meta have no link.
+  - The links inherit `--fg` with an underline and are ≥ 44px tall.
+- **Bio:** `cmdBio` wording now says "co-code owner / code owner" to match the resume.
