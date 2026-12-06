@@ -572,19 +572,31 @@
 
             <ul class="exp-bullets">
               <li class="exp-bullet-item">
-                <strong>Co-owned the Riyadh Air NDC integration</strong> and <strong>owned the Pegasus Airlines integration</strong> at the connector layer: each connector calls the airline's NDC provider and unifies its IATA NDC 21.3 response into Verteil Direct Connect (VDC) format.
+                <strong>Co-code owner of the Riyadh Air (RX) connector</strong> and <strong>code owner of the Pegasus Airlines (PC) connector</strong>, owning backend development, code reviews, and production maintenance. Each connector unifies the airline's IATA NDC 21.3 response into Verteil Direct Connect (VDC) format.
               </li>
               <li class="exp-bullet-item">
-                <strong>v1 REST connectors:</strong> air shopping, flight price, order create, and ancillaries before and after booking.
+                <strong>v1 REST connectors:</strong> air shopping, flight price, order create, and ancillaries before and after booking. <strong>v3 gRPC connectors (internal):</strong> reissue, deferred ticketing, and order change notifications.
               </li>
               <li class="exp-bullet-item">
-                <strong>v3 gRPC connectors (internal):</strong> reissue, deferred ticketing, and processing the order change notifications airlines send to our webhook.
+                Designed RESTful APIs secured with <strong>OAuth 2.0 and JWT</strong>, consumed by the Verteil platform, and integrated each connector with the airline's <strong>SOAP web services</strong>.
               </li>
               <li class="exp-bullet-item">
-                Built Java 18+ and Spring Boot microservices on AWS (PostgreSQL, Redis, gRPC between services) and OAuth 2.0 / JWT–secured REST APIs that <strong>standardize airline data retrieval</strong>; Copilot and Claude Code scaffolding made <strong>feature delivery 30% faster</strong>.
+                Built <strong>concurrent airline service calls</strong> in the Pegasus connector: a thread pool sized to the segment count, 30-second per-call timeouts, and partial-failure handling that still processes the remaining responses.
               </li>
               <li class="exp-bullet-item">
-                Automated CI/CD pipelines with GitHub Actions and ArgoCD, validated peak load with Java Flight Recorder (JFR) profiling, and built Kibana and Grafana dashboards to <strong>reduce MTTR for production issues</strong>.
+                Extended the serverless order change notification (OCN) webhook on <strong>AWS Lambda and SNS</strong> with a new Pegasus endpoint, routing airline notifications through order management to the connector.
+              </li>
+              <li class="exp-bullet-item">
+                Designed <strong>gRPC inter-service communication</strong>, cutting inter-service latency by <strong>10–25%</strong>; load tests confirmed the services sustain <strong>~5x normal traffic at p99 under 200 ms</strong>.
+              </li>
+              <li class="exp-bullet-item">
+                Used <strong>Java Flight Recorder (JFR)</strong> to isolate GC and CPU bottlenecks, cutting GC pause time and CPU usage by <strong>20–40%</strong>.
+              </li>
+              <li class="exp-bullet-item">
+                Automated CI/CD with GitHub Actions and ArgoCD plus unit and acceptance tests (<strong>~75% fewer failed deployments</strong>); built Kibana and Grafana dashboards and alerts (<strong>MTTR down 20–30%</strong>); Copilot and Claude Code sped up scaffolding and API integration by <strong>30%</strong>.
+              </li>
+              <li class="exp-bullet-item">
+                <strong>Mentored junior engineers</strong> through code reviews and technical guidance, and wrote the complete <strong>Riyadh Air handover documentation</strong> so the team could take over support.
               </li>
             </ul>
 
@@ -593,6 +605,7 @@
               <span class="skill-pill">Spring Boot</span>
               <span class="skill-pill">gRPC</span>
               <span class="skill-pill">AWS</span>
+              <span class="skill-pill">PostgreSQL</span>
             </div>
           </div>
         </div>
@@ -620,10 +633,7 @@
 
             <ul class="exp-bullets">
               <li class="exp-bullet-item">
-                Built backend services using Java, Spring Boot, and REST APIs for airline data processing workflows.
-              </li>
-              <li class="exp-bullet-item">
-                Worked closely with senior engineers in Agile sprints on clean code, testing, and debugging.
+                Built backend services using Java, Spring Boot, and REST APIs for airline data processing workflows; the work was promoted to production.
               </li>
             </ul>
 
@@ -1148,9 +1158,19 @@
           </div>
         </div>
 
-        <p class="edu-certs-inline">
-          <strong>Certifications:</strong> SQL (Intermediate &amp; Basic), Python (Basic) — HackerRank · C Programming, HTML &amp; CSS — Coursera
-        </p>
+        <div class="edu-certs-inline">
+          <strong>Certifications</strong>
+          <ul class="edu-cert-list">
+            <li><a href="https://academy.claude.com/verify/4e5d08a4758ee7792fe0723b4880def8" target="_blank" rel="noopener noreferrer">Claude Code in Action</a> — Anthropic (Claude Academy)</li>
+            <li><a href="https://www.hackerrank.com/certificates/c32908f94c4e" target="_blank" rel="noopener noreferrer">SQL (Intermediate)</a> — HackerRank</li>
+            <li><a href="https://www.hackerrank.com/certificates/6892777dfde6" target="_blank" rel="noopener noreferrer">SQL (Basic)</a> — HackerRank</li>
+            <li><a href="https://www.hackerrank.com/certificates/951d932a431e" target="_blank" rel="noopener noreferrer">Python (Basic)</a> — HackerRank</li>
+            <li><a href="https://www.coursera.org/account/accomplishments/verify/YVBYKAY2RQRJ" target="_blank" rel="noopener noreferrer">HTML &amp; CSS</a> — Coursera</li>
+            <li><a href="https://www.coursera.org/account/accomplishments/verify/NN9NJNHEGHQ7" target="_blank" rel="noopener noreferrer">C Programming</a> — Coursera</li>
+            <li>Kotlin and Python (P.E.A.K.S. assessment) — LearnTube.ai · <span class="edu-cert-id">Credential ID LT-T882-6YFQ</span></li>
+            <li>Optimise Your Campaign with Meta Advantage — Meta</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>

@@ -189,7 +189,7 @@ Available commands:
     this.print(`
 <span style="font-weight:700;text-decoration:underline;">Sidharth Sreekumar — Software Engineer</span>
 Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
-• Backend engineer at Verteil Technologies. Co-owned the Riyadh Air NDC (airline retail API) integration and owned the Pegasus Airlines integration at the connector layer.
+• Backend engineer at Verteil Technologies. Co-code owner of the Riyadh Air NDC (airline retail API) connector and code owner of the Pegasus Airlines connector.
 • Built the airline connectors (v1 REST and v3 gRPC for internal use) calling each airline's NDC provider and unifying IATA NDC 21.3 responses into Verteil Direct Connect (VDC) format.
 • Builds Java 18+ and Spring Boot microservices on AWS with gRPC, PostgreSQL, Redis, and OAuth 2.0/JWT security.
 • Uses GitHub Actions, ArgoCD, Java Flight Recorder (JFR), Grafana, and Kibana for CI/CD automation, load testing, and observability.
@@ -210,15 +210,18 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
   cmdExperience() {
     this.print(`
 <span style="font-weight:700;">1. Software Engineer @ Verteil Technologies Pvt. Ltd (Oct 2023 – Present)</span>
-   • Co-owned the Riyadh Air NDC integration and owned the Pegasus Airlines integration at the connector layer: each connector calls the airline's NDC provider and unifies its IATA NDC 21.3 response into Verteil Direct Connect (VDC) format.
-   • v1 REST connectors: air shopping, flight price, order create, and ancillaries before and after booking.
-   • v3 gRPC connectors (internal): reissue, deferred ticketing, and processing the order change notifications airlines send to our webhook.
-   • Built Java 18+ and Spring Boot microservices on AWS (PostgreSQL, Redis, gRPC between services) and OAuth 2.0 / JWT-secured REST APIs that standardize airline data retrieval; Copilot and Claude Code scaffolding made feature delivery 30% faster.
-   • Automated CI/CD pipelines with GitHub Actions and ArgoCD, validated peak load with JFR profiling, and built Kibana and Grafana dashboards to reduce MTTR for production issues.
+   • Co-code owner of the Riyadh Air (RX) connector and code owner of the Pegasus Airlines (PC) connector: backend development, code reviews, and production maintenance. Each connector unifies the airline's IATA NDC 21.3 response into Verteil Direct Connect (VDC) format.
+   • v1 REST connectors: air shopping, flight price, order create, ancillaries before and after booking. v3 gRPC connectors (internal): reissue, deferred ticketing, order change notifications.
+   • Designed RESTful APIs secured with OAuth 2.0 and JWT, consumed by the Verteil platform, and integrated each connector with the airline's SOAP web services.
+   • Built concurrent airline service calls in the Pegasus connector: a thread pool sized to the segment count, 30-second per-call timeouts, and partial-failure handling.
+   • Extended the serverless order change notification (OCN) webhook on AWS Lambda and SNS with a new Pegasus endpoint.
+   • Designed gRPC inter-service communication (10–25% lower latency); load tests confirmed ~5x normal traffic at p99 under 200 ms.
+   • Used Java Flight Recorder (JFR) to cut GC pause time and CPU usage by 20–40%.
+   • Automated CI/CD with GitHub Actions and ArgoCD plus unit and acceptance tests (~75% fewer failed deployments); Kibana and Grafana dashboards and alerts (MTTR down 20–30%); Copilot and Claude Code sped up scaffolding by 30%.
+   • Mentored junior engineers and wrote the complete Riyadh Air handover documentation.
 
 <span style="font-weight:700;">2. Software Engineering Intern @ Verteil Technologies Pvt. Ltd (Mar 2023 – Jul 2023)</span>
-   • Built backend services using Java, Spring Boot, and REST APIs for airline data processing workflows.
-   • Worked closely with senior engineers in Agile sprints on clean code, testing, and debugging.
+   • Built backend services using Java, Spring Boot, and REST APIs for airline data processing workflows; the work was promoted to production.
 `, false);
   }
 
@@ -238,7 +241,12 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
 <span style="font-weight:700;">B.Tech in Computer Science and Engineering</span>
 Amrita School of Engineering · Graduated May 2023
 
-<span style="font-weight:700;">Certifications:</span> SQL (Intermediate &amp; Basic), Python (Basic) — HackerRank · C Programming, HTML &amp; CSS — Coursera
+<span style="font-weight:700;">Certifications:</span>
+• <a href="https://academy.claude.com/verify/4e5d08a4758ee7792fe0723b4880def8" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Claude Code in Action</a> — Anthropic (Claude Academy)
+• <a href="https://www.hackerrank.com/certificates/c32908f94c4e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Intermediate)</a> · <a href="https://www.hackerrank.com/certificates/6892777dfde6" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Basic)</a> · <a href="https://www.hackerrank.com/certificates/951d932a431e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Python (Basic)</a> — HackerRank
+• <a href="https://www.coursera.org/account/accomplishments/verify/YVBYKAY2RQRJ" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">HTML &amp; CSS</a> · <a href="https://www.coursera.org/account/accomplishments/verify/NN9NJNHEGHQ7" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">C Programming</a> — Coursera
+• Kotlin and Python (P.E.A.K.S. assessment) — LearnTube.ai · Credential ID LT-T882-6YFQ
+• Optimise Your Campaign with Meta Advantage — Meta
 `, false);
   }
 
