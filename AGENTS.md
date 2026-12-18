@@ -18,7 +18,7 @@ This repository contains the interactive portfolio and engineering showcase for 
 3. **High-Performance Client-Side Simulations**:  
    Features an interactive Verteil connector flow simulator (Riyadh Air & Pegasus Airlines) and an autonomous swarm drone surveillance simulation inside an interactive modal.
 4. **Rich Ergonomics & Two-Colour Poster System**:
-   Includes a Quake-style floating CLI HUD terminal (hotkey `T`, drawer/footer on mobile), a client-side Web Audio API synthesizer for sound effects (muted by default, hotkey `M`), and a bold two-colour poster system (`--signal` `#FF5A1F` and `--ink` `#121110`) alternating across `data-ground="signal"` and `data-ground="ink"` sections.
+   Includes a Quake-style floating CLI HUD terminal (hotkey `T`, drawer/footer on mobile), a client-side Web Audio API synthesizer for sound effects (muted by default, hotkey `M`), and a bold two-colour poster system with three switchable palettes (Newsprint default, Ice, Signal; `--signal` = light ground, `--ink` = dark) alternating across `data-ground="signal"` and `data-ground="ink"` sections.
 
 ---
 
@@ -40,10 +40,11 @@ This repository contains the interactive portfolio and engineering showcase for 
 │   ├── index.html             # Blog index (linked from the home footer); add each new post to .post-list
 │   └── <slug>/index.html      # One page per post, e.g. /blog/claude-phone-reel/, /blog/claude-save-tokens/
 ├── css/
-│   ├── style.css              # Two-colour poster tokens (--signal, --ink), page grid, ruled panels, responsive grid
+│   ├── style.css              # Palette tokens (--signal, --ink per html[data-palette]), page grid, ruled panels, responsive grid
 │   ├── apps.css               # Styles only for /apps/ pages (app page, privacy policy)
 │   └── blog.css               # Styles only for /blog/ pages (two-colour, ruled, copyable prompt blocks)
 └── js/
+    ├── palette.js             # Palette switcher (Newsprint default / Ice / Signal), loaded in <head> on every page
     ├── audio.js               # Synthesized Web Audio API sound designer (SoundEngine)
     ├── system-simulator.js    # Verteil connector flow (Riyadh Air & Pegasus / gRPC / JFR) interactive telemetry hub
     ├── terminal.js            # Interactive CLI modal terminal (InteractiveTerminal)
@@ -56,7 +57,8 @@ This repository contains the interactive portfolio and engineering showcase for 
 | File Path | Role | Key Components / Classes | Dependencies |
 | :--- | :--- | :--- | :--- |
 | `index.html` | Entry document | Header, Hero (`P1` + bit strips), `#request-story` (`P3` + `P2`), Architecture Flow, Experience, Projects, Skills, Education, Apps Row, Contact, Terminal Modal, Drone Modal | `css/style.css`, Google Fonts |
-| `css/style.css` | Global styling | Two-colour poster tokens (`--signal`, `--ink`), `data-ground` contexts, P2 living line grid, P3 sticky story stage, P4 dissolve strips, ruled section headers, square geometry | None |
+| `js/palette.js` | Palette switcher | `window.sitePalette` (`get`, `set`, `next`, `list`), sets `html[data-palette]`, theme-color meta & favicon, fires `palettechange`, persists `sdd_palette` | DOM, `localStorage` |
+| `css/style.css` | Global styling | Palette tokens (`--signal`, `--ink`, `--*-rgb` per `html[data-palette]`), `data-ground` contexts, P2 living line grid, P3 sticky story stage, P4 dissolve strips, ruled section headers, square geometry | None |
 | `server.js` | Dev web server | Node.js native `http`, `fs`, `path` server, MIME dictionary, directory-traversal sanitizer | Node.js standard library |
 | `js/audio.js` | Audio engine | `class SoundEngine` (`playPop`, `playClick`, `playHover`, `playSuccess`, `playSpike`; muted by default) | Native Web Audio API |
 | `js/system-simulator.js`| Microservice hub | `class SystemSimulator` (action-driven flow animation, traffic spike, JFR dump, gRPC protobuf viewer, ARIA tabs & live log) | DOM, `SoundEngine` |
@@ -94,6 +96,7 @@ git diff
 
 ### Script Load Order (`index.html`)
 The scripts at the bottom of `index.html` must maintain this exact order:
+0. `js/palette.js` (in `<head>`, synchronous, right after the favicon link): applies the saved palette before first paint. Blog and app pages load it too (`/js/palette.js`).
 1. `js/audio.js`: Initializes `window.soundEngine` needed by subsequent modules.
 2. `js/system-simulator.js`: Boots the distributed systems architecture interactive hub.
 3. `js/terminal.js`: Boots the terminal emulator and binds keyboard hotkeys.
@@ -105,10 +108,18 @@ The scripts at the bottom of `index.html` must maintain this exact order:
 ## 4. Subsystem Deep-Dive & Implementation Rules
 
 ### 4.1 Two-Colour Poster System & Section Grounds (`css/style.css` & `js/app.js`)
-The site uses a single bold two-colour poster palette with zero theme switching:
-- `--signal`: `#FF5A1F` (signal orange)
-- `--ink`: `#121110` (near-black ink)
-- Alpha tints only (e.g. `rgba(18, 17, 16, 0.14)` for grid lines on signal, `rgba(255, 90, 31, 0.16)` on ink). Ink on signal and signal on ink both measure `~6.04:1` contrast (`>= 4.5:1`).
+Every palette is two colours. The token names are structural: `--signal` is the light ground colour and `--ink` the dark one. Three palettes are switchable (user decision, 2026-12-18), set by `js/palette.js` on `html[data-palette]` and saved in `localStorage` (`sdd_palette`):
+
+| Palette | `data-palette` | `--signal` (light) | `--ink` (dark) | Contrast |
+| :--- | :--- | :--- | :--- | :--- |
+| **Newsprint** (default) | `newsprint` | `#ECE7DC` bone paper | `#161514` ink | `14.8:1` |
+| Ice | `ice` | `#8FD8FF` pale sky | `#0A1328` midnight | `11.8:1` |
+| Signal (the original) | `signal` | `#FF5A1F` orange | `#121110` ink | `6.05:1` |
+
+- Visitors cycle Newsprint → Ice → Signal with the header switch (`#palette-toggle-btn`, 44px, desktop), the drawer button (`#drawer-palette-toggle`, shows "Colours: <name>"), or terminal `theme newsprint|ice|signal|next`. Any element with `data-palette-toggle` cycles.
+- Alpha tints derive from `--signal-rgb` / `--ink-rgb` (`--ink-06/14/25/78/82/85`, `--signal-08/16/28/78`), so they follow the palette.
+- Inline SVG uses `style="fill:var(--ink)"` / `style="stroke:var(--signal)"`, never hex. Canvases read `--signal` / `--ink` from computed style and `SiteEffects.refreshPaletteColors()` redraws them on `palettechange` (hero waves, P4 dissolves, swarm card, mask wipes).
+- To add a palette: add its block in `css/style.css`, its entry in `PALETTES` / `ORDER` in `js/palette.js`, and check both colours at `>= 4.5:1`.
 - Typography: `Big Shoulders Display` (700/800/900, uppercase, tight leading `0.85–0.9`) for `h1`/`h2`, `Inter` (400/500/600, `17–18px`, line-height `1.55`) for body copy, and `JetBrains Mono` (500) for labels and bit strips.
 - Geometry: Square corners (`border-radius: 0`) everywhere (the service capsules in `#request-story` are the sole exception). No glass, `backdrop-filter`, gradients on cards/buttons, or soft glows.
 
@@ -126,7 +137,7 @@ Each section sets `data-ground="signal"` or `data-ground="ink"`, binding `--grou
 The fixed navbar (`.navbar-wrapper`) sits on the signal ground with a `1px` bottom rule and toggles `.is-inverted` (120ms colour transition) via an `IntersectionObserver` watching `[data-ground="ink"]` sections.
 
 #### Palette Rules for Agents:
-- **Never introduce a third colour or hardcode old theme tokens** (`cyan`, `blue`, `emerald`, `amber`, `indigo`, `violet`, `light`). Always use `--signal`, `--ink`, `--ground`, `--fg`, or their alpha tint tokens.
+- **Never introduce a third colour within a palette or hardcode hex colours** in CSS, HTML or SVG. Always use `--signal`, `--ink`, `--ground`, `--fg`, or their alpha tint tokens, so every palette works.
 - Keep all body and label text at `>= 12px` and `>= 4.5:1` contrast.
 
 ### 4.2 Web Audio API Synthesizer (`js/audio.js`)
@@ -167,7 +178,7 @@ The fixed navbar (`.navbar-wrapper`) sits on the signal ground with a `1px` bott
   - `jfr`: Simulated telemetry snapshot of JVM metrics.
   - `drone` / `sim`: Launches the Autonomous Swarm Drone simulation modal.
   - `sound`: Toggles synthesized audio (`sound on` | `sound off`).
-  - `theme`: Prints `"One palette now: signal orange on ink."` (theme switching removed).
+  - `theme`: Lists palettes with the active one marked; `theme newsprint|ice|signal|next` switches.
   - `contact`: Email, phone, LinkedIn, GitHub links.
   - `resume`: Triggers direct download of `Sidharth_Sreekumar_SWE.pdf`.
   - `clear`: Empties the terminal output body.
@@ -313,7 +324,7 @@ Before submitting any code changes, every AI agent must execute this checklist:
 
 - [ ] **Syntax Validation**: Run `node -c server.js js/*.js` and verify zero errors.
 - [ ] **Cross-Surface Consistency**: Verify that changes made to biographical data, skills, experience, or projects in `index.html` are mirrored in `js/terminal.js` and `README.md`.
-- [ ] **Poster Ground Integrity**: Verify that newly styled elements render cleanly on both `signal` (`#FF5A1F`) and `ink` (`#121110`) grounds with `>= 4.5:1` contrast and zero legacy theme references.
+- [ ] **Poster Ground Integrity**: Verify that newly styled elements render cleanly on both `signal` and `ink` grounds in all three palettes (Newsprint, Ice, Signal) with `>= 4.5:1` contrast and no hardcoded hex colours.
 - [ ] **Mobile Responsiveness**: Verify layout at 375px width. Ensure no horizontal overflow, drawer navigation opens and closes smoothly, and terminal HUD remains accessible.
 - [ ] **Zero-Dependency Check**: Confirm no `package-lock.json`, `node_modules` additions, or remote script tags were introduced.
 - [ ] **Console Cleanliness**: Ensure zero JavaScript runtime errors or unhandled exceptions when loading pages or opening modals.
@@ -340,6 +351,6 @@ For quick reference when maintaining or generating content:
 | **Phone** | +91 9645332233 |
 | **LinkedIn** | [linkedin.com/in/sdd410](https://linkedin.com/in/sdd410) |
 | **GitHub** | [github.com/sdd410](https://github.com/sdd410) |
-| **Key Technologies** | Java 18+, Spring Boot 3, gRPC, Protobuf, Redis, PostgreSQL, AWS, Docker, ArgoCD, GitHub Actions, JFR, ZGC/G1GC, Grafana, Kibana, Python, OpenCV, Claude Code, Antigravity, Codex (agentic workflows) |
+| **Key Technologies** | Java 18+ (virtual threads), Spring Boot 3, gRPC, Protobuf, Redis, PostgreSQL, AWS, Docker, ArgoCD, GitHub Actions, JFR, ZGC/G1GC, Grafana, Kibana, Python, OpenCV, Claude Code, Antigravity, Codex (agentic workflows) |
 
 > **Note:** Do not name Verteil's airline providers on the site (user decision).

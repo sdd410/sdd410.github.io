@@ -106,9 +106,9 @@ function drawDroneSwarmFrame(ctx, w, h, state) {
     drones,
     target,
     pulseTime = 0,
-    signalHex = '#FF5A1F',
-    inkHex = '#121110',
-    signalRgb = parseHexToRgbTuple(signalHex, '255, 90, 31'),
+    signalHex = '#ECE7DC',
+    inkHex = '#161514',
+    signalRgb = parseHexToRgbTuple(signalHex, '236, 231, 220'),
     showHud = true,
     showHint = true
   } = state;
@@ -623,9 +623,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let pulseTime = 0;
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#FF5A1F';
-    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#121110';
-    const signalRgb = parseHexToRgbTuple(signalHex, '255, 90, 31');
+    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
+    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#161514';
+    const signalRgb = parseHexToRgbTuple(signalHex, '236, 231, 220');
 
     function simLoop() {
       pulseTime += 0.05;

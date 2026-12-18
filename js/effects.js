@@ -63,7 +63,7 @@ class SiteEffects {
     this.waveYCoords = null;
     this.waveY1 = null;
     this.waveY2 = null;
-    this.waveInkColor = '#121110';
+    this.waveInkColor = '#161514';
     this.waveVisible = false;
     this.waveTimeMs = 0;
     this.waveNoise = this.createSimplex3D(0x51D4A7);
@@ -168,6 +168,9 @@ class SiteEffects {
     this.heroTitleEl = document.querySelector('.hero-title');
     this.heroTopStripEl = document.querySelector('.hero-bit-strip:not(.hero-bit-strip--bottom)');
     this.heroBotStripEl = document.querySelector('.hero-bit-strip--bottom');
+
+    // Palette switch (js/palette.js): recolour every canvas in place.
+    window.addEventListener('palettechange', () => this.refreshPaletteColors());
 
     this.syncHeaderHeight();
     this.initHeroBinaryDecode();
@@ -939,7 +942,7 @@ class SiteEffects {
     this.heroWaveLines = Math.max(12, Math.round(w / 9));
 
     const rootStyles = getComputedStyle(document.documentElement);
-    this.waveInkColor = rootStyles.getPropertyValue('--ink').trim() || '#121110';
+    this.waveInkColor = rootStyles.getPropertyValue('--ink').trim() || '#161514';
 
     this.heroWaveCanvas.width = Math.round(w * dpr);
     this.heroWaveCanvas.height = Math.round(h * dpr);
@@ -1110,8 +1113,8 @@ class SiteEffects {
     if (grounded.length < 2) return;
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#FF5A1F';
-    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#121110';
+    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
+    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#161514';
 
     let boundaryIndex = 0;
     for (let i = 1; i < grounded.length; i++) {
@@ -1136,6 +1139,7 @@ class SiteEffects {
         canvas,
         ctx: canvas.getContext('2d'),
         seed: (0x9E3779B9 ^ ((boundaryIndex + 1) * 0x85EBCA6B)) >>> 0,
+        nextGround,
         nextColor: nextGround === 'ink' ? inkColor : signalColor,
         width: 0,
         height: 0,
@@ -2125,6 +2129,35 @@ class SiteEffects {
     }, 1800);
   }
 
+  /* Re-read --signal / --ink after a palette switch and redraw the canvases
+     that cache colours (hero waves, P4 dissolves, swarm card, mask wipes). */
+  refreshPaletteColors() {
+    const rootStyles = getComputedStyle(document.documentElement);
+    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
+    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#161514';
+
+    this.waveInkColor = inkColor;
+    if (this.waveBaseX && (this.prefersReducedMotion || !this.waveVisible)) {
+      this.renderHeroWavesFrame(0);
+    }
+
+    this.dissolveNodes.forEach((item) => {
+      item.nextColor = item.nextGround === 'ink' ? inkColor : signalColor;
+      item.needsRedraw = true;
+      if (item.lastP >= 0) this.drawDissolve(item, item.lastP);
+    });
+
+    this.renderSwarmCardSnapshot();
+    (this.maskReveals || []).forEach((m) => {
+      if (!m.done) this.drawMaskCanvas(m, m.progress || 0);
+    });
+
+    this.scrollDirty = true;
+    if (typeof this.ensureLoopRunning === 'function' && !this.prefersReducedMotion) {
+      this.ensureLoopRunning();
+    }
+  }
+
   /* ========================================================================
      M12: PROJECT VISUAL PANELS + STEPPED PIXEL / CLIP-PATH MASK REVEAL
      ======================================================================== */
@@ -2170,8 +2203,8 @@ class SiteEffects {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#FF5A1F';
-    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#121110';
+    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
+    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#161514';
 
     const drones = normDrones.map((d) => ({ x: d.nx * w, y: d.ny * h }));
     const target = { x: w * 0.54, y: h * 0.50 };
@@ -2281,7 +2314,7 @@ class SiteEffects {
     ctx.clearRect(0, 0, width, height);
     if (p >= 0.995) return;
 
-    ctx.fillStyle = '#121110';
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#161514';
     for (let r = 0; r < rows; r++) {
       const y = r * cellSize;
       const offset = r * cols;

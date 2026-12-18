@@ -1,21 +1,48 @@
 /* ==========================================================================
    POSTER DESIGN SYSTEM — SIDHARTH SREEKUMAR PORTFOLIO
-   Two colours only: Signal (#FF5A1F) & Ink (#121110) + alpha tints
+   Two colours per palette + alpha tints. Three switchable palettes
+   (js/palette.js sets html[data-palette]); Newsprint is the default:
+     newsprint  #ECE7DC bone paper  / #161514 ink      (default)
+     ice        #8FD8FF pale sky    / #0A1328 midnight
+     signal     #FF5A1F orange      / #121110 ink      (the original)
+   Token names are structural: --signal is the light ground colour and
+   --ink the dark one, whatever the palette.
    ========================================================================== */
 
-:root {
+:root,
+:root[data-palette="newsprint"] {
+  --signal: #ECE7DC;
+  --ink: #161514;
+  --signal-rgb: 236, 231, 220;
+  --ink-rgb: 22, 21, 20;
+}
+
+:root[data-palette="ice"] {
+  --signal: #8FD8FF;
+  --ink: #0A1328;
+  --signal-rgb: 143, 216, 255;
+  --ink-rgb: 10, 19, 40;
+}
+
+:root[data-palette="signal"] {
   --signal: #FF5A1F;
   --ink: #121110;
+  --signal-rgb: 255, 90, 31;
+  --ink-rgb: 18, 17, 16;
+}
 
-  /* Alpha tints of ink and signal */
-  --ink-06: rgba(18, 17, 16, 0.06);
-  --ink-14: rgba(18, 17, 16, 0.14);
-  --ink-25: rgba(18, 17, 16, 0.25);
-  --ink-78: rgba(18, 17, 16, 0.78);
-  --signal-08: rgba(255, 90, 31, 0.08);
-  --signal-16: rgba(255, 90, 31, 0.16);
-  --signal-28: rgba(255, 90, 31, 0.28);
-  --signal-78: rgba(255, 90, 31, 0.78);
+:root {
+  /* Alpha tints of ink and signal (follow the active palette) */
+  --ink-06: rgba(var(--ink-rgb), 0.06);
+  --ink-14: rgba(var(--ink-rgb), 0.14);
+  --ink-25: rgba(var(--ink-rgb), 0.25);
+  --ink-78: rgba(var(--ink-rgb), 0.78);
+  --ink-82: rgba(var(--ink-rgb), 0.82);
+  --ink-85: rgba(var(--ink-rgb), 0.85);
+  --signal-08: rgba(var(--signal-rgb), 0.08);
+  --signal-16: rgba(var(--signal-rgb), 0.16);
+  --signal-28: rgba(var(--signal-rgb), 0.28);
+  --signal-78: rgba(var(--signal-rgb), 0.78);
 
   /* Default ground tokens (Signal ground; inherited by /apps/** pages too) */
   --ground: var(--signal);
@@ -523,6 +550,39 @@ html.reduced-motion .nav-status-line.is-active::after {
 }
 
 .nav-sound-btn:active {
+  transform: translateY(1px) scale(0.985);
+  transition: transform var(--transition-press);
+}
+
+/* Palette switch (cycles Newsprint -> Ice -> Signal; js/palette.js) */
+.nav-palette-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--nav-fg);
+  background: transparent;
+  border: 1px solid var(--nav-fg);
+  cursor: pointer;
+  transition:
+    transform var(--transition-out),
+    color 120ms var(--ease-house),
+    background-color 120ms var(--ease-house),
+    border-color 120ms var(--ease-house);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-palette-btn:hover {
+    background: var(--nav-fg);
+    color: var(--nav-bg);
+    transform: translateY(-1px);
+  }
+}
+
+.nav-palette-btn:active {
   transform: translateY(1px) scale(0.985);
   transition: transform var(--transition-press);
 }
@@ -3101,7 +3161,7 @@ a.contact-channel-card {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 17, 16, 0.85);
+  background: var(--ink-85);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -3207,7 +3267,7 @@ a.contact-channel-card {
 .mobile-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 17, 16, 0.82);
+  background: var(--ink-82);
   z-index: 101;
   opacity: 0;
   visibility: hidden;
@@ -3318,7 +3378,8 @@ a.contact-channel-card {
 
 .mobile-drawer-resume-btn,
 .mobile-drawer-terminal-btn,
-.mobile-drawer-sound-btn {
+.mobile-drawer-sound-btn,
+.mobile-drawer-palette-btn {
   width: 100%;
   justify-content: center;
   padding: 0.75rem 0.75rem;

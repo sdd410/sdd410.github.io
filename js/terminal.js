@@ -177,7 +177,7 @@ Available commands:
   <span style="font-weight:700;">jfr</span>          - Simulated Java Flight Recorder snapshot
   <span style="font-weight:700;">drone</span>        - Launch autonomous swarm drone simulation
   <span style="font-weight:700;">sound</span>        - Toggle synthesized audio (sound on|off)
-  <span style="font-weight:700;">theme</span>        - Show active palette info
+  <span style="font-weight:700;">theme</span>        - Switch colours (theme newsprint|ice|signal|next)
   <span style="font-weight:700;">contact</span>      - Email, phone, GitHub, LinkedIn
   <span style="font-weight:700;">resume</span>       - Download Résumé (PDF)
   <span style="font-weight:700;">clear</span>        - Clear terminal history
@@ -203,7 +203,7 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
 <span style="font-weight:700;">Cloud &amp; delivery:</span> AWS, Docker, GitHub Actions, ArgoCD, Git
 <span style="font-weight:700;">Performance &amp; observability:</span> JFR, JVM profiling, Load testing, Grafana, Kibana
 <span style="font-weight:700;">AI &amp; agentic workflows:</span> Claude Code, Antigravity, Codex, GitHub Copilot, Plugins, skills &amp; hooks
-<span style="font-weight:700;">Also used:</span> Python, OpenCV, C++, JavaScript, MySQL, Neo4j, LangChain, GPT-4o API
+<span style="font-weight:700;">Also used:</span> Python, OpenCV, C++, JavaScript, MySQL, Neo4j, JUnit, Mockito, Cucumber, Postman, Maven/Gradle, LangChain, GPT-4o API
 `, false);
   }
 
@@ -213,10 +213,10 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
    • Co-code owner of the Riyadh Air (RX) connector and code owner of the Pegasus Airlines (PC) connector: backend development, code reviews, and production maintenance. Each connector unifies the airline's IATA NDC 21.3 response into Verteil Direct Connect (VDC) format.
    • v1 REST connectors: air shopping, flight price, order create, ancillaries before and after booking. v3 gRPC connectors (internal): reissue, deferred ticketing, order change notifications.
    • Designed RESTful APIs secured with OAuth 2.0 and JWT, consumed by the Verteil platform, and integrated each connector with the airline's SOAP web services.
-   • Built concurrent airline service calls in the Pegasus connector: a thread pool sized to the segment count, 30-second per-call timeouts, and partial-failure handling.
+   • Built concurrent airline service calls in the Pegasus connector using Java virtual threads: 30-second per-call timeouts, and partial-failure handling.
    • Extended the serverless order change notification (OCN) webhook on AWS Lambda and SNS with a new Pegasus endpoint.
    • Designed gRPC inter-service communication (10–25% lower latency); load tests confirmed ~5x normal traffic at p99 under 200 ms.
-   • Used Java Flight Recorder (JFR) to cut GC pause time and CPU usage by 20–40%.
+   • Used Java Flight Recorder (JFR) to cut GC pause time and CPU usage by 20–40%; built an AI agent that runs load tests and stores JFR recordings and heap dumps in AWS S3.
    • Automated CI/CD with GitHub Actions and ArgoCD plus unit and acceptance tests (~75% fewer failed deployments); Kibana and Grafana dashboards and alerts (MTTR down 20–30%); Copilot and Claude Code sped up scaffolding by 30%.
    • Mentored junior engineers and wrote the complete Riyadh Air handover documentation.
 
@@ -243,6 +243,7 @@ Amrita School of Engineering · Graduated May 2023
 
 <span style="font-weight:700;">Certifications:</span>
 • <a href="https://academy.claude.com/verify/4e5d08a4758ee7792fe0723b4880def8" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Claude Code in Action</a> — Anthropic (Claude Academy)
+• <a href="https://www.skills.google/public_profiles/8a7eb258-de49-4c51-a405-74947e1fa287/badges/30295288" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Introduction to Generative AI</a> — Google
 • <a href="https://www.hackerrank.com/certificates/c32908f94c4e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Intermediate)</a> · <a href="https://www.hackerrank.com/certificates/6892777dfde6" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Basic)</a> · <a href="https://www.hackerrank.com/certificates/951d932a431e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Python (Basic)</a> — HackerRank
 • <a href="https://www.coursera.org/account/accomplishments/verify/YVBYKAY2RQRJ" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">HTML &amp; CSS</a> · <a href="https://www.coursera.org/account/accomplishments/verify/NN9NJNHEGHQ7" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">C Programming</a> — Coursera
 • Kotlin and Python (P.E.A.K.S. assessment) — LearnTube.ai · Credential ID LT-T882-6YFQ
@@ -268,8 +269,26 @@ JVM Status: Healthy | 0 memory leak warnings.
 `, false);
   }
 
-  cmdTheme() {
-    this.print(`One palette now: signal orange on ink.`, false);
+  cmdTheme(args = []) {
+    const pal = window.sitePalette;
+    if (!pal) {
+      this.print(`Palette switcher unavailable.`, false);
+      return;
+    }
+    const names = pal.list();
+    const sub = (args[0] || '').toLowerCase();
+    if (!sub) {
+      const rows = names.map((id) => `  ${id === pal.get() ? '▸' : ' '} ${id}${id === pal.DEFAULT ? ' (default)' : ''}`).join('\n');
+      this.print(`Palette: ${pal.label(pal.get())}\n${rows}\nUsage: theme newsprint|ice|signal|next`, false);
+      return;
+    }
+    if (sub === 'next') {
+      pal.next();
+    } else if (!pal.set(sub)) {
+      this.print(`Unknown palette "${sub.replace(/[<>&"']/g, '')}". Try: ${names.join(', ')}`, false);
+      return;
+    }
+    this.print(`Palette set to ${pal.label(pal.get())}.`, false);
   }
 
   cmdSound(args = []) {
