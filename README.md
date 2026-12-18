@@ -31,7 +31,7 @@ This website is engineered from first principles with **zero external runtime de
    - **Featured Projects**:
      - **[claude-agy-cowork](https://github.com/sdd410/claude-agy-cowork)** (2026 · Claude Code plugin): A switchable Claude Code plugin that splits the work between Claude (design, planning, review) and Antigravity (`agy`, code writing) with logged delegation, diff/test verification, and a stall watchdog.
      - **Security & Surveillance using Swarm Drones** (2022–2023) ([AeroSentinel](https://github.com/sdd410/AeroSentinel)) with an interactive 2D Canvas boids simulator (`js/app.js`).
-   - **Skills**: 4 ruled groups, each with one concrete line and at most 5 pills: `Backend & data`, `Cloud & delivery`, `Performance & observability`, `AI & agentic workflows`. An "Also used" line lists Python, OpenCV, C++, JavaScript, MySQL, Neo4j, LangChain, GPT-4o API.
+   - **Skills**: 4 ruled groups, each with one concrete line and at most 5 pills: `Backend & data`, `Cloud & delivery`, `Performance & observability`, `AI & agentic workflows`. An "Also used" line lists Python, OpenCV, C++, JavaScript, MySQL, Neo4j, JUnit, Mockito, Cucumber, Postman, Maven/Gradle, LangChain, GPT-4o API.
    - **Page order**: hero (role line + Résumé on the first screen), "How a request flows" story (counter, scroll cue, "Skip to experience"), Experience, the connector simulator, Projects, Skills, Education, Apps, Contact. Sections sit in `<main id="main">` behind a "Skip to content" link.
    - **Earlier Work**: Sign Language Gesture Detection (2022–2023) ([SignBridge](https://github.com/sdd410/SignBridge)) and Chronic Kidney Disease (CKD) Prediction (2021–2022), plus a link to [github.com/sdd410](https://github.com/sdd410).
    - **Independent App**: Compact row linking to [Stick](/apps/stick/), its privacy policy, and [GitHub](https://github.com/sdd410/Stick).
@@ -41,7 +41,7 @@ This website is engineered from first principles with **zero external runtime de
    - Muted by default (`sdd_sound_muted !== 'false'`); toggle via the labelled `"Sound off"` / `"Sound on"` button in the desktop navbar or mobile drawer, press **`M`**, or run `sound on|off` in the terminal. Suspends automatically when the tab is hidden and calms bed modulation under `prefers-reduced-motion: reduce`.
 
 5. **Two-Colour Poster System & Visual Effects (`js/effects.js`, `css/style.css`)**:
-   - **Palette & Grounds**: Strictly two colours — signal orange (`#FF5A1F`) and ink (`#121110`) — alternating across `data-ground="signal"` and `data-ground="ink"` sections, with square corners, `1px` rules, and a fixed navbar that inverts over ink sections.
+   - **Palette & Grounds**: Two colours at a time, in three switchable palettes: **Newsprint** (default, bone `#ECE7DC` / ink `#161514`), **Ice** (sky `#8FD8FF` / midnight `#0A1328`) and **Signal** (orange `#FF5A1F` / ink `#121110`). Visitors switch with the header colour button, the mobile drawer, or terminal `theme <name>`; the choice is remembered (`js/palette.js`). Grounds alternate across `data-ground="signal"` and `data-ground="ink"` sections, with square corners, `1px` rules, and a fixed navbar that inverts over ink sections.
    - **Typography**: `Big Shoulders Display` (uppercase condensed display), `Inter` (body), and `JetBrains Mono` (labels & bit strips).
    - **Title-Block Header & Framed Hero**: Desktop navigation renders as a 5-cell `1px`-ruled title block aligned to `.container` outer edges (the Stick app icon (`"S."` tile) as the logo, `aria-hidden` 3-line cycling domain status cell, nav links, sound + Résumé controls, and location/availability cell), stacking seamlessly above the framed vertical wave panel, ruled `"SIDHARTH"` ASCII bit strips (`▸` / `◂` end caps, `//////` separators, 20s drift), and decode `h1`. Collapses cleanly to a compact bar + drawer below `900px`.
    - **P1 Hero Binary Decode**: `h1` name decodes left-to-right from cycling `0`/`1` cells on load (~900ms, gated on `html.js`, skipped under `prefers-reduced-motion`).
@@ -54,7 +54,7 @@ This website is engineered from first principles with **zero external runtime de
    - Static guide pages shared from Instagram reels. Index at `/blog/` (linked from the home footer); first post `/blog/claude-phone-reel/` walks through making a Malayalam-captioned vertical MP4 reel with the Claude phone app, with one-tap copy buttons on every prompt. Second post `/blog/claude-remote-control/` is a step-by-step guide to Claude Code Remote Control (drive a laptop session from the Claude phone app), with copyable commands, fixes and a cheat sheet. Third post `/blog/claude-save-tokens/` explains tokens, why long chats get expensive, and 16 token-saving habits for the Claude app and Claude Code (including letting Antigravity write the code via claude-agy-cowork).
 
 7. **Direct Resume Integration**:
-   - The official resume PDF (`Sidharth_Sreekumar_SWE.pdf`) is integrated with one-click download links labeled `Résumé (PDF)` across the navigation, drawer, hero, contact section, footer, and terminal. Refreshed 2026-12-06 from the updated resume; the Education section links each certificate's verification page.
+   - The official resume PDF (`Sidharth_Sreekumar_SWE.pdf`) is integrated with one-click download links labeled `Résumé (PDF)` across the navigation, drawer, hero, contact section, footer, and terminal. Refreshed 2026-12-18 from the updated resume (Java virtual threads, JFR load-test agent, Introduction to Generative AI certificate from Google); the Education section links each certificate's verification page.
 
 ---
 
@@ -74,6 +74,7 @@ This website is engineered from first principles with **zero external runtime de
 │   ├── style.css               # Poster tokens (--signal, --ink), page grid, ruled bands, responsive layout
 │   └── apps.css                # Styles for the /apps/ pages
 └── js/
+    ├── palette.js              # Palette switcher: Newsprint (default) / Ice / Signal, saved per visitor
     ├── audio.js                # Synthesized Web Audio API sound designer (muted by default)
     ├── system-simulator.js     # Verteil connector flow (Riyadh Air & Pegasus / gRPC / JFR) interactive hub
     ├── terminal.js             # Interactive CLI terminal modal (hotkey T / drawer / footer)

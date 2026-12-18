@@ -1,5 +1,5 @@
 /* Pages under /apps/<app>/ (app page and its privacy policy).
-   Builds on css/style.css tokens, so all 4 site themes apply. */
+   Builds on css/style.css tokens, so the active site palette applies. */
 
 .app-page {
   min-height: 100vh;
