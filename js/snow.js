@@ -8,11 +8,13 @@
   'use strict';
 
   var ACTIVE_PALETTE = 'christmas';
-  var MAX_DPR = 2;
+  var MAX_DPR = 1;
   var MAX_DT = 0.05;
-  var MAX_GUSTS = 18;
+  var MAX_GUSTS = 14;
   var SNOW_RGB = '242, 238, 230';
   var GOLD_RGB = '223, 184, 100';
+  var crystalSprite = null;
+  var goldCrystalSprite = null;
 
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -62,10 +64,32 @@
     return canvas;
   }
 
+  function makeCrystalSprite(rgb) {
+    var off = document.createElement('canvas');
+    off.width = 24;
+    off.height = 24;
+    var octx = off.getContext('2d');
+    if (!octx) return null;
+    octx.translate(12, 12);
+    octx.strokeStyle = 'rgba(' + rgb + ', 0.9)';
+    octx.lineWidth = 1.6;
+    octx.lineCap = 'round';
+    octx.beginPath();
+    for (var i = 0; i < 3; i++) {
+      var a = (i * Math.PI) / 3;
+      var cx = Math.cos(a) * 8;
+      var cy = Math.sin(a) * 8;
+      octx.moveTo(-cx, -cy);
+      octx.lineTo(cx, cy);
+    }
+    octx.stroke();
+    return off;
+  }
+
   function computeFlakeCount(w, h) {
     var area = w * h;
-    var scaled = Math.round(area / 6200);
-    return Math.max(85, Math.min(220, scaled));
+    var scaled = Math.round(area / 9200);
+    return Math.max(65, Math.min(140, scaled));
   }
 
   function createFlake(randomY) {
@@ -231,25 +255,6 @@
     spawnGust(clientX, clientY, pointer.vx, pointer.vy);
   }
 
-  function drawCrystal(x, y, r, angle, alpha, rgb) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
-    ctx.lineWidth = Math.max(0.85, r * 0.22);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (var i = 0; i < 3; i++) {
-      var a = (i * Math.PI) / 3;
-      var cx = Math.cos(a) * r;
-      var cy = Math.sin(a) * r;
-      ctx.moveTo(-cx, -cy);
-      ctx.lineTo(cx, cy);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function stepPhysics(dt) {
     clock += dt;
 
@@ -399,45 +404,89 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
 
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      var rgb = f.isWarmGlint ? GOLD_RGB : SNOW_RGB;
-      var speed = Math.hypot(f.vx, f.vy);
+    var i;
+    var f;
+    var len = flakes.length;
 
-      // When whipped fast by the cursor, draw velocity-aligned snow streaks.
-      if (!reduced && speed > 135) {
-        var stretch = Math.min(26, (speed - 115) * 0.045 * (0.65 + f.depth * 0.6));
-        var ux = f.vx / speed;
-        var uy = f.vy / speed;
-        var tailX = f.x - ux * stretch;
-        var tailY = f.y - uy * stretch;
-        var streakAlpha = Math.min(0.96, f.alpha + 0.14);
+    // 1. Batch circular flakes into 4 alpha/colour buckets (far, mid, near, gold)
+    //    to replace ~140 separate fill() calls with just 4 GPU-friendly batches.
+    var farDots = [];
+    var midDots = [];
+    var nearDots = [];
+    var goldDots = [];
+    var snowStreaks = [];
+    var goldStreaks = [];
+    var crystals = [];
 
-        ctx.strokeStyle = 'rgba(' + rgb + ',' + streakAlpha.toFixed(3) + ')';
-        ctx.lineWidth = Math.max(1, f.size * 0.85);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(f.x, f.y);
-        ctx.stroke();
+    for (i = 0; i < len; i++) {
+      f = flakes[i];
+      var speedSq = f.vx * f.vx + f.vy * f.vy;
+
+      if (!reduced && speedSq > 18225) {
+        var speed = Math.sqrt(speedSq);
+        var stretch = Math.min(24, (speed - 115) * 0.044 * (0.65 + f.depth * 0.55));
+        var inv = stretch / speed;
+        var seg = [f.x - f.vx * inv, f.y - f.vy * inv, f.x, f.y];
+        if (f.isWarmGlint) goldStreaks.push(seg);
+        else snowStreaks.push(seg);
         continue;
       }
 
-      if (f.isCrystal && f.size >= 3.2) {
-        drawCrystal(f.x, f.y, f.size * 1.15, f.angle, f.alpha * 0.9, rgb);
+      if (f.isCrystal && f.size >= 3.2 && crystalSprite) {
+        crystals.push(f);
         continue;
       }
 
-      var twinkle = reduced
-        ? 1
-        : 0.92 + 0.08 * Math.sin(clock * 2.2 * f.flutter + f.phase);
-      var alpha = Math.min(1, f.alpha * twinkle);
+      if (f.isWarmGlint) goldDots.push(f);
+      else if (f.depth < 0.42) farDots.push(f);
+      else if (f.depth < 0.74) midDots.push(f);
+      else nearDots.push(f);
+    }
 
-      ctx.fillStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
+    function fillDotBatch(list, fillStyle) {
+      if (list.length === 0) return;
+      ctx.fillStyle = fillStyle;
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.size * 0.52, 0, Math.PI * 2);
+      for (var b = 0; b < list.length; b++) {
+        var dot = list[b];
+        var r = dot.size * 0.52;
+        ctx.moveTo(dot.x + r, dot.y);
+        ctx.arc(dot.x, dot.y, r, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
+
+    fillDotBatch(farDots, 'rgba(' + SNOW_RGB + ',0.36)');
+    fillDotBatch(midDots, 'rgba(' + SNOW_RGB + ',0.62)');
+    fillDotBatch(nearDots, 'rgba(' + SNOW_RGB + ',0.84)');
+    fillDotBatch(goldDots, 'rgba(' + GOLD_RGB + ',0.72)');
+
+    // 2. Draw pre-rendered crystal sprites (no save/restore/stroke inside loop).
+    for (i = 0; i < crystals.length; i++) {
+      f = crystals[i];
+      var s = f.size * 2.8;
+      var half = s * 0.5;
+      var sprite = f.isWarmGlint && goldCrystalSprite ? goldCrystalSprite : crystalSprite;
+      ctx.drawImage(sprite, f.x - half, f.y - half, s, s);
+    }
+
+    // 3. Batch wind streaks into at most 2 strokes.
+    function strokeBatch(list, strokeStyle, lineWidth) {
+      if (list.length === 0) return;
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (var sIdx = 0; sIdx < list.length; sIdx++) {
+        var st = list[sIdx];
+        ctx.moveTo(st[0], st[1]);
+        ctx.lineTo(st[2], st[3]);
+      }
+      ctx.stroke();
+    }
+
+    strokeBatch(snowStreaks, 'rgba(' + SNOW_RGB + ',0.88)', 1.8);
+    strokeBatch(goldStreaks, 'rgba(' + GOLD_RGB + ',0.85)', 1.8);
   }
 
   function tick(now) {
@@ -552,6 +601,8 @@
 
   function boot() {
     ensureCanvas();
+    if (!crystalSprite) crystalSprite = makeCrystalSprite(SNOW_RGB);
+    if (!goldCrystalSprite) goldCrystalSprite = makeCrystalSprite(GOLD_RGB);
     bindEvents();
     syncState();
   }

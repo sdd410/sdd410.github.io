@@ -370,8 +370,12 @@ class SiteEffects {
     document.querySelectorAll('.section-title').forEach((el) => {
       el.style.setProperty('--p', '1');
       el.style.removeProperty('--h2-py');
+      el.style.removeProperty('transform');
     });
-    if (this.pageGridEl) this.pageGridEl.style.removeProperty('--grid-py');
+    if (this.pageGridEl) {
+      this.pageGridEl.style.removeProperty('--grid-py');
+      this.pageGridEl.style.removeProperty('transform');
+    }
     if (this.heroWaveCanvas) this.heroWaveCanvas.style.removeProperty('--hero-wave-py');
     if (this.heroTopStripEl) this.heroTopStripEl.style.removeProperty('--strip-py');
     if (this.heroBotStripEl) this.heroBotStripEl.style.removeProperty('--strip-py');
@@ -1163,7 +1167,7 @@ class SiteEffects {
     const rect = item.el.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width || window.innerWidth));
     const h = Math.max(1, Math.round(rect.height || 200));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1; // Chunky 24px/16px pixel squares look identical at 1x with 75% less GPU fill.
     const cellSize = window.innerWidth <= 600 ? 16 : 24;
 
     if (item.width === w && item.height === h && item.dpr === dpr && item.cellSize === cellSize && item.thresholds) {
@@ -1221,9 +1225,14 @@ class SiteEffects {
     for (let r = 0; r < rows; r++) {
       const y = r * cellSize;
       const rowOffset = r * cols;
-      for (let c = 0; c < cols; c++) {
-        if (p > thresholds[rowOffset + c]) {
-          ctx.fillRect(c * cellSize, y, cellSize, cellSize);
+      let runStart = -1;
+      for (let c = 0; c <= cols; c++) {
+        const filled = c < cols && p > thresholds[rowOffset + c];
+        if (filled && runStart === -1) {
+          runStart = c;
+        } else if (!filled && runStart !== -1) {
+          ctx.fillRect(runStart * cellSize, y, (c - runStart) * cellSize, cellSize);
+          runStart = -1;
         }
       }
     }
@@ -2088,7 +2097,7 @@ class SiteEffects {
             // (clip-path inset 100%), so the observer could report it as not
             // intersecting while checkRevealsInViewport re-revealed it from
             // its rect every frame: a 65 ms reveal/reset flicker.
-            const rect = ioEntry.target.getBoundingClientRect();
+            const rect = ioEntry.boundingClientRect;
             const vh = window.innerHeight || 900;
             if (rect.bottom < -100 || rect.top > vh + 100) {
               this.resetRevealEntry(target);
@@ -2310,7 +2319,7 @@ class SiteEffects {
     const rect = item.frame.getBoundingClientRect();
     const w = Math.max(160, Math.round(rect.width || 480));
     const h = Math.max(90, Math.round(rect.height || 270));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1; // Chunky 24px/16px pixel squares look identical at 1x with 75% less GPU fill.
     const cellSize = w <= 360 ? 14 : 18;
 
     item.width = w;
@@ -2403,28 +2412,11 @@ class SiteEffects {
   initSmoothScroll() {
     if (!this.isFinePointer || this.prefersReducedMotion) return;
 
+    // Use native compositor-thread wheel/trackpad scrolling so scrolling stays
+    // locked to display refresh rate (120Hz/60Hz) without main-thread lag from
+    // non-passive wheel handlers or JS scrollTo lerping.
     document.documentElement.classList.add('has-smooth-scroll');
     this.smoothCurrentY = this.smoothTargetY = this.lastSmoothSetY = window.scrollY || 0;
-
-    const isScrollableChild = (target, deltaY) => {
-      if (!target || !(target instanceof Element)) return false;
-      if (target.closest('#telemetry-log, #terminal-log-body, #terminal-modal, #drone-modal, #mobile-drawer, .modal-window, .telemetry-log-output')) {
-        return true;
-      }
-      let el = target;
-      while (el && el !== document.body && el !== document.documentElement) {
-        if (el.scrollHeight > el.clientHeight + 1) {
-          const ov = getComputedStyle(el).overflowY;
-          if (ov === 'auto' || ov === 'scroll') {
-            if ((deltaY < 0 && el.scrollTop > 0) || (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) {
-              return true;
-            }
-          }
-        }
-        el = el.parentElement;
-      }
-      return false;
-    };
 
     const isModalOpen = () => {
       if (document.body.style.overflow === 'hidden') return true;
@@ -2435,28 +2427,7 @@ class SiteEffects {
       return false;
     };
 
-    this._onWheel = (e) => {
-      if (e.ctrlKey || e.metaKey || isModalOpen() || isScrollableChild(e.target, e.deltaY)) {
-        return;
-      }
-      e.preventDefault();
-
-      const vh = window.innerHeight || 900;
-      let dy = e.deltaY;
-      if (e.deltaMode === 1) dy *= 40;
-      else if (e.deltaMode === 2) dy *= vh;
-
-      if (!this.smoothActive) {
-        this.smoothCurrentY = this.smoothTargetY = window.scrollY || 0;
-      }
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-      this.smoothTargetY = Math.min(maxScroll, Math.max(0, this.smoothTargetY + dy));
-      this.smoothActive = true;
-      this.ensureLoopRunning();
-    };
-    window.addEventListener('wheel', this._onWheel, { passive: false });
-
-    // Anchor link smooth scroll via the same smoother (honors scroll-margin-top)
+    // Anchor links still scroll smoothly (honors scroll-margin-top)
     this._onAnchorClick = (e) => {
       if (e.defaultPrevented || isModalOpen()) return;
       const link = e.target.closest('a[href^="#"]');
@@ -2470,31 +2441,17 @@ class SiteEffects {
       const vh = window.innerHeight || 900;
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
       const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-      const top = (window.scrollY || 0) + target.getBoundingClientRect().top - marginTop;
+      const top = Math.min(maxScroll, Math.max(0, (window.scrollY || 0) + target.getBoundingClientRect().top - marginTop));
 
-      if (!this.smoothActive) {
-        this.smoothCurrentY = this.smoothTargetY = window.scrollY || 0;
-      }
-      this.smoothTargetY = Math.min(maxScroll, Math.max(0, top));
-      this.smoothActive = true;
+      window.scrollTo({ top, behavior: 'smooth' });
       if (window.history && window.history.pushState) {
         window.history.pushState(null, '', href);
       }
-      // preventDefault() also cancels the browser's focus move, so keyboard
-      // users of "Skip to content" / "Skip to experience" would stay put.
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
-      this.ensureLoopRunning();
     };
     document.addEventListener('click', this._onAnchorClick);
 
-    // Keyboard & hash jumps cancel smooth inertia immediately
-    this._onKeyScroll = (e) => {
-      if (['Space', ' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
-        this.smoothActive = false;
-      }
-    };
-    window.addEventListener('keydown', this._onKeyScroll, { passive: true });
     window.addEventListener('hashchange', () => {
       this.smoothActive = false;
       this.smoothCurrentY = this.smoothTargetY = window.scrollY || 0;
@@ -2771,10 +2728,10 @@ class SiteEffects {
       this.lastScrollY = scrollY;
       this.scrollDirty = false;
 
-      // M11: Page grid 0.98x parallax
+      // M11: Page grid 0.98x parallax (direct transform skips CSS custom property recalc)
       if (this.pageGridEl) {
         const gridY = -((scrollY * 0.98) % 140);
-        this.pageGridEl.style.setProperty('--grid-py', `${gridY.toFixed(2)}px`);
+        this.pageGridEl.style.transform = `translate3d(-50%, ${gridY.toFixed(1)}px, 0)`;
       }
 
       for (let i = 0; i < updates.length; i++) {
@@ -2795,10 +2752,10 @@ class SiteEffects {
           // rule has retracted, instead of finishing and unobserving.
           if (u.p <= 0.02) item.soundPlayed = false;
         } else if (item.kind === 'dissolve') {
-          if (item.needsRedraw || Math.abs(u.p - item.lastP) > 0.002) {
+          if (item.needsRedraw || Math.abs(u.p - item.lastP) > 0.01) {
             const hadPrev = item.lastP >= 0;
             this.drawDissolve(item, u.p);
-            if (hadPrev && Math.abs(u.p - item.lastP) > 0.002 && window.soundEngine) {
+            if (hadPrev && Math.abs(u.p - item.lastP) > 0.01 && window.soundEngine) {
               window.soundEngine.playDissolveCrackle(u.p);
             }
             item.lastP = u.p;
@@ -2812,8 +2769,8 @@ class SiteEffects {
             item.lastP = u.p;
           }
         } else if (item.kind === 'h2-parallax') {
-          if (Math.abs(u.offset - item.lastOffset) > 0.15) {
-            item.el.style.setProperty('--h2-py', `${u.offset.toFixed(2)}px`);
+          if (Math.abs(u.offset - item.lastOffset) > 0.25) {
+            item.el.style.transform = `translate3d(0, ${u.offset.toFixed(1)}px, 0)`;
             item.lastOffset = u.offset;
           }
         }
