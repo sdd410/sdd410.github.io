@@ -623,9 +623,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let pulseTime = 0;
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
-    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#161514';
-    const signalRgb = parseHexToRgbTuple(signalHex, '236, 231, 220');
+    const isChristmas = document.documentElement.getAttribute('data-palette') === 'christmas';
+    const signalHex = isChristmas
+      ? (rootStyles.getPropertyValue('--ink').trim() || '#F2EEE6')
+      : (rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC');
+    const inkHex = isChristmas
+      ? (rootStyles.getPropertyValue('--signal').trim() || '#0C1814')
+      : (rootStyles.getPropertyValue('--ink').trim() || '#161514');
+    const signalRgb = parseHexToRgbTuple(signalHex, isChristmas ? '242, 238, 230' : '236, 231, 220');
 
     function simLoop() {
       pulseTime += 0.05;

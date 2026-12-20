@@ -118,7 +118,7 @@ class InteractiveTerminal {
 
   printBanner() {
     this.print(`
-<span style="background:var(--signal);color:var(--ink);padding:0 0.35rem;font-weight:700;">SIDHARTH SREEKUMAR // BACKEND &amp; SYSTEMS TERMINAL</span>
+<span style="background:var(--term-fg, var(--signal));color:var(--term-bg, var(--ink));padding:0 0.35rem;font-weight:700;">SIDHARTH SREEKUMAR // BACKEND &amp; SYSTEMS TERMINAL</span>
 Version: 2.4.0 (x86_64-apple-darwin / Java 18+ JVM)
 Type '<span style="font-weight:700;text-decoration:underline;">help</span>' to list available commands.
 `, false);
@@ -141,7 +141,7 @@ Type '<span style="font-weight:700;text-decoration:underline;">help</span>' to l
     if (this.commands[cmd]) {
       this.commands[cmd](args);
     } else {
-      this.print(`<span style="background:var(--signal);color:var(--ink);padding:0 0.25rem;font-weight:600;">Command not found: '${this.escape(cmd)}'. Type 'help' for commands.</span>`, false);
+      this.print(`<span style="background:var(--term-fg, var(--signal));color:var(--term-bg, var(--ink));padding:0 0.25rem;font-weight:600;">Command not found: '${this.escape(cmd)}'. Type 'help' for commands.</span>`, false);
     }
   }
 
@@ -177,7 +177,7 @@ Available commands:
   <span style="font-weight:700;">jfr</span>          - Simulated Java Flight Recorder snapshot
   <span style="font-weight:700;">drone</span>        - Launch autonomous swarm drone simulation
   <span style="font-weight:700;">sound</span>        - Toggle synthesized audio (sound on|off)
-  <span style="font-weight:700;">theme</span>        - Switch colours (theme newsprint|ice|signal|next)
+  <span style="font-weight:700;">theme</span>        - Switch colours (theme christmas|newsprint|ice|signal|next)
   <span style="font-weight:700;">contact</span>      - Email, phone, GitHub, LinkedIn
   <span style="font-weight:700;">resume</span>       - Download Résumé (PDF)
   <span style="font-weight:700;">clear</span>        - Clear terminal history
@@ -227,12 +227,12 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
 
   cmdProjects() {
     this.print(`
-• <span style="font-weight:700;">claude-agy-cowork (2026 · Claude Code plugin):</span> A switchable Claude Code plugin that splits the work: Claude designs, plans and reviews; Antigravity (agy) writes the code, with a logged delegate script, diff/test verification, and a stall watchdog. <a href="https://github.com/sdd410/claude-agy-cowork" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">github.com/sdd410/claude-agy-cowork</a>
-• <span style="font-weight:700;">Security &amp; Surveillance using Swarm Drones (2022 – 2023):</span> Decentralized flight-path coordination algorithms and real-time OpenCV object detection in Python. <a href="https://github.com/sdd410/AeroSentinel" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">github.com/sdd410/AeroSentinel</a>
-• <span style="font-weight:700;">Earlier work — Sign Language Gesture Detection (2022 – 2023):</span> CNN and OpenCV pipeline for real-time hand gesture segmentation and text translation in Python. <a href="https://github.com/sdd410/SignBridge" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">github.com/sdd410/SignBridge</a>
+• <span style="font-weight:700;">claude-agy-cowork (2026 · Claude Code plugin):</span> A switchable Claude Code plugin that splits the work: Claude designs, plans and reviews; Antigravity (agy) writes the code, with a logged delegate script, diff/test verification, and a stall watchdog. <a href="https://github.com/sdd410/claude-agy-cowork" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410/claude-agy-cowork</a>
+• <span style="font-weight:700;">Security &amp; Surveillance using Swarm Drones (2022 – 2023):</span> Decentralized flight-path coordination algorithms and real-time OpenCV object detection in Python. <a href="https://github.com/sdd410/AeroSentinel" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410/AeroSentinel</a>
+• <span style="font-weight:700;">Earlier work — Sign Language Gesture Detection (2022 – 2023):</span> CNN and OpenCV pipeline for real-time hand gesture segmentation and text translation in Python. <a href="https://github.com/sdd410/SignBridge" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410/SignBridge</a>
 • <span style="font-weight:700;">Earlier work — Chronic Kidney Disease (CKD) Prediction (2021 – 2022):</span> Comparative diagnostic classification using Logistic Regression, Random Forest, and SVM with cross-validated tuning.
-• <span style="font-weight:700;">Stick (Habit App):</span> Offline-first mobile habit tracker built in public. <a href="https://github.com/sdd410/Stick" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">github.com/sdd410/Stick</a>
-• <span style="font-weight:700;">More on GitHub:</span> <a href="https://github.com/sdd410" target="_blank" style="color:var(--signal);text-decoration:underline;">github.com/sdd410</a>
+• <span style="font-weight:700;">Stick (Habit App):</span> Offline-first mobile habit tracker built in public. <a href="https://github.com/sdd410/Stick" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410/Stick</a>
+• <span style="font-weight:700;">More on GitHub:</span> <a href="https://github.com/sdd410" target="_blank" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410</a>
 `, false);
   }
 
@@ -242,10 +242,10 @@ Kerala, India | +91 9645332233 | sidharthsmsd@gmail.com
 Amrita School of Engineering · Graduated May 2023
 
 <span style="font-weight:700;">Certifications:</span>
-• <a href="https://academy.claude.com/verify/4e5d08a4758ee7792fe0723b4880def8" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Claude Code in Action</a> — Anthropic (Claude Academy)
-• <a href="https://www.skills.google/public_profiles/8a7eb258-de49-4c51-a405-74947e1fa287/badges/30295288" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Introduction to Generative AI</a> — Google
-• <a href="https://www.hackerrank.com/certificates/c32908f94c4e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Intermediate)</a> · <a href="https://www.hackerrank.com/certificates/6892777dfde6" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">SQL (Basic)</a> · <a href="https://www.hackerrank.com/certificates/951d932a431e" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">Python (Basic)</a> — HackerRank
-• <a href="https://www.coursera.org/account/accomplishments/verify/YVBYKAY2RQRJ" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">HTML &amp; CSS</a> · <a href="https://www.coursera.org/account/accomplishments/verify/NN9NJNHEGHQ7" target="_blank" rel="noopener noreferrer" style="color:var(--signal);text-decoration:underline;">C Programming</a> — Coursera
+• <a href="https://academy.claude.com/verify/4e5d08a4758ee7792fe0723b4880def8" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">Claude Code in Action</a> — Anthropic (Claude Academy)
+• <a href="https://www.skills.google/public_profiles/8a7eb258-de49-4c51-a405-74947e1fa287/badges/30295288" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">Introduction to Generative AI</a> — Google
+• <a href="https://www.hackerrank.com/certificates/c32908f94c4e" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">SQL (Intermediate)</a> · <a href="https://www.hackerrank.com/certificates/6892777dfde6" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">SQL (Basic)</a> · <a href="https://www.hackerrank.com/certificates/951d932a431e" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">Python (Basic)</a> — HackerRank
+• <a href="https://www.coursera.org/account/accomplishments/verify/YVBYKAY2RQRJ" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">HTML &amp; CSS</a> · <a href="https://www.coursera.org/account/accomplishments/verify/NN9NJNHEGHQ7" target="_blank" rel="noopener noreferrer" style="color:var(--term-fg, var(--signal));text-decoration:underline;">C Programming</a> — Coursera
 • Kotlin and Python (P.E.A.K.S. assessment) — LearnTube.ai · Credential ID LT-T882-6YFQ
 • Optimise Your Campaign with Meta Advantage — Meta
 `, false);
@@ -253,10 +253,10 @@ Amrita School of Engineering · Graduated May 2023
 
   cmdContact() {
     this.print(`
-Email:    <a href="mailto:sidharthsmsd@gmail.com" style="color:var(--signal);text-decoration:underline;">sidharthsmsd@gmail.com</a>
-Phone:    <a href="tel:+919645332233" style="color:var(--signal);text-decoration:underline;">+91 9645332233</a>
-LinkedIn: <a href="https://linkedin.com/in/sdd410" target="_blank" style="color:var(--signal);text-decoration:underline;">linkedin.com/in/sdd410</a>
-GitHub:   <a href="https://github.com/sdd410" target="_blank" style="color:var(--signal);text-decoration:underline;">github.com/sdd410</a>
+Email:    <a href="mailto:sidharthsmsd@gmail.com" style="color:var(--term-fg, var(--signal));text-decoration:underline;">sidharthsmsd@gmail.com</a>
+Phone:    <a href="tel:+919645332233" style="color:var(--term-fg, var(--signal));text-decoration:underline;">+91 9645332233</a>
+LinkedIn: <a href="https://linkedin.com/in/sdd410" target="_blank" style="color:var(--term-fg, var(--signal));text-decoration:underline;">linkedin.com/in/sdd410</a>
+GitHub:   <a href="https://github.com/sdd410" target="_blank" style="color:var(--term-fg, var(--signal));text-decoration:underline;">github.com/sdd410</a>
 Location: Kerala, India
 `, false);
   }
@@ -279,7 +279,7 @@ JVM Status: Healthy | 0 memory leak warnings.
     const sub = (args[0] || '').toLowerCase();
     if (!sub) {
       const rows = names.map((id) => `  ${id === pal.get() ? '▸' : ' '} ${id}${id === pal.DEFAULT ? ' (default)' : ''}`).join('\n');
-      this.print(`Palette: ${pal.label(pal.get())}\n${rows}\nUsage: theme newsprint|ice|signal|next`, false);
+      this.print(`Palette: ${pal.label(pal.get())}\n${rows}\nUsage: theme christmas|newsprint|ice|signal|next`, false);
       return;
     }
     if (sub === 'next') {
@@ -315,7 +315,7 @@ JVM Status: Healthy | 0 memory leak warnings.
   }
 
   cmdResume() {
-    this.print(`Downloading Résumé (PDF): <a href="Sidharth_Sreekumar_SWE.pdf" download style="color:var(--signal);text-decoration:underline;">Sidharth_Sreekumar_SWE.pdf</a>`, false);
+    this.print(`Downloading Résumé (PDF): <a href="Sidharth_Sreekumar_SWE.pdf" download style="color:var(--term-fg, var(--signal));text-decoration:underline;">Sidharth_Sreekumar_SWE.pdf</a>`, false);
     const link = document.createElement('a');
     link.href = 'Sidharth_Sreekumar_SWE.pdf';
     link.download = 'Sidharth_Sreekumar_SWE.pdf';

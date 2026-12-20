@@ -27,6 +27,12 @@
   border-bottom-color: var(--signal);
 }
 
+:root[data-palette="christmas"] .blog-band[data-ground="ink"] {
+  background: var(--alt-ground);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
 .blog-crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -207,6 +213,11 @@
 [data-ground="ink"] .copy-prompt {
   background: var(--signal);
   color: var(--ink);
+}
+
+:root[data-palette="christmas"] [data-ground="ink"] .copy-prompt {
+  background: var(--ink);
+  color: var(--alt-ground);
 }
 
 .copy-prompt:focus-visible {

@@ -1113,8 +1113,8 @@ class SiteEffects {
     if (grounded.length < 2) return;
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
-    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#161514';
+    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#0C1814';
+    const inkColor = this.getInkGroundColor(rootStyles);
 
     let boundaryIndex = 0;
     for (let i = 1; i < grounded.length; i++) {
@@ -2129,12 +2129,48 @@ class SiteEffects {
     }, 1800);
   }
 
+  /* Poster canvas colours for dark-field visuals (Swarm Drones card, pixel mask wipes).
+     In Newsprint/Ice/Signal, --ink is dark ground and --signal is light ink; in Christmas
+     dark mode we keep the same dark-pine field (#0C1814) and warm-snow ink (#F2EEE6). */
+  getPosterCanvasColors(rootStyles) {
+    const styles = rootStyles || getComputedStyle(document.documentElement);
+    const paletteId = document.documentElement.getAttribute('data-palette');
+    if (paletteId === 'christmas') {
+      return {
+        signalHex: styles.getPropertyValue('--ink').trim() || '#F2EEE6',
+        inkHex: styles.getPropertyValue('--signal').trim() || '#0C1814'
+      };
+    }
+    return {
+      signalHex: styles.getPropertyValue('--signal').trim() || '#ECE7DC',
+      inkHex: styles.getPropertyValue('--ink').trim() || '#161514'
+    };
+  }
+
+  /* Read the actual background colour used for [data-ground="ink"] sections.
+     In the Christmas dark theme this is --alt-ground (#152620) instead of snow --ink. */
+  getInkGroundColor(rootStyles) {
+    const styles = rootStyles || getComputedStyle(document.documentElement);
+    const paletteId = document.documentElement.getAttribute('data-palette');
+    if (paletteId === 'christmas') {
+      const alt = styles.getPropertyValue('--alt-ground').trim();
+      if (alt) return alt;
+    }
+    const inkSection = document.querySelector('[data-ground="ink"]');
+    if (inkSection) {
+      const bg = getComputedStyle(inkSection).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') return bg;
+    }
+    return styles.getPropertyValue('--ink').trim() || '#161514';
+  }
+
   /* Re-read --signal / --ink after a palette switch and redraw the canvases
      that cache colours (hero waves, P4 dissolves, swarm card, mask wipes). */
   refreshPaletteColors() {
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
-    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#161514';
+    const signalColor = rootStyles.getPropertyValue('--signal').trim() || '#0C1814';
+    const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#F2EEE6';
+    const inkGroundColor = this.getInkGroundColor(rootStyles);
 
     this.waveInkColor = inkColor;
     if (this.waveBaseX && (this.prefersReducedMotion || !this.waveVisible)) {
@@ -2142,7 +2178,7 @@ class SiteEffects {
     }
 
     this.dissolveNodes.forEach((item) => {
-      item.nextColor = item.nextGround === 'ink' ? inkColor : signalColor;
+      item.nextColor = item.nextGround === 'ink' ? inkGroundColor : signalColor;
       item.needsRedraw = true;
       if (item.lastP >= 0) this.drawDissolve(item, item.lastP);
     });
@@ -2203,8 +2239,7 @@ class SiteEffects {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const signalHex = rootStyles.getPropertyValue('--signal').trim() || '#ECE7DC';
-    const inkHex = rootStyles.getPropertyValue('--ink').trim() || '#161514';
+    const { signalHex, inkHex } = this.getPosterCanvasColors(rootStyles);
 
     const drones = normDrones.map((d) => ({ x: d.nx * w, y: d.ny * h }));
     const target = { x: w * 0.54, y: h * 0.50 };
@@ -2314,7 +2349,8 @@ class SiteEffects {
     ctx.clearRect(0, 0, width, height);
     if (p >= 0.995) return;
 
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#161514';
+    const { inkHex } = this.getPosterCanvasColors();
+    ctx.fillStyle = inkHex;
     for (let r = 0; r < rows; r++) {
       const y = r * cellSize;
       const offset = r * cols;

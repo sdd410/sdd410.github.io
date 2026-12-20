@@ -1,24 +1,25 @@
 /* ==========================================================================
    PALETTE SWITCHER — loaded synchronously in <head> on every page so the
    saved palette is applied before first paint (no flash).
-   Newsprint is the default; Ice and Signal are the alternates.
+   Christmas dark theme is the default; Newsprint, Ice and Signal are the alternates.
    - Sets html[data-palette], <meta name="theme-color"> and the favicon.
    - Any [data-palette-toggle] button cycles to the next palette.
    - Dispatches `palettechange` on window ({ detail: { id, label } }) so
-     canvases (hero waves, dissolves, swarm visuals) can recolour.
-   - Persists the choice in localStorage under `sdd_palette`.
+     canvases (hero waves, dissolves, swarm visuals, snow) can recolour.
+   - Persists the choice in localStorage under `sdd_palette_v2`.
    ========================================================================== */
 (function () {
   'use strict';
 
   var PALETTES = {
+    christmas: { label: 'Christmas', ground: '#0C1814', ink: '#F2EEE6' },
     newsprint: { label: 'Newsprint', ground: '#ECE7DC', ink: '#161514' },
     ice: { label: 'Ice', ground: '#8FD8FF', ink: '#0A1328' },
     signal: { label: 'Signal', ground: '#FF5A1F', ink: '#121110' }
   };
-  var ORDER = ['newsprint', 'ice', 'signal'];
-  var DEFAULT_ID = 'newsprint';
-  var STORAGE_KEY = 'sdd_palette';
+  var ORDER = ['christmas', 'newsprint', 'ice', 'signal'];
+  var DEFAULT_ID = 'christmas';
+  var STORAGE_KEY = 'sdd_palette_v2';
   var root = document.documentElement;
   var current = DEFAULT_ID;
 

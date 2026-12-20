@@ -1,15 +1,29 @@
 /* ==========================================================================
    POSTER DESIGN SYSTEM — SIDHARTH SREEKUMAR PORTFOLIO
-   Two colours per palette + alpha tints. Three switchable palettes
-   (js/palette.js sets html[data-palette]); Newsprint is the default:
-     newsprint  #ECE7DC bone paper  / #161514 ink      (default)
+   Two colours per palette + alpha tints. Four switchable palettes
+   (js/palette.js sets html[data-palette]); Christmas dark theme is the default:
+     christmas  #0C1814 pine night  / #F2EEE6 warm snow (+ #152620 alt spruce)
+     newsprint  #ECE7DC bone paper  / #161514 ink
      ice        #8FD8FF pale sky    / #0A1328 midnight
      signal     #FF5A1F orange      / #121110 ink      (the original)
-   Token names are structural: --signal is the light ground colour and
-   --ink the dark one, whatever the palette.
+   Token names are structural: --signal is the primary ground colour and
+   --ink the primary foreground colour (with --alt-ground keeping alternating
+   sections dark in the Christmas theme).
    ========================================================================== */
 
 :root,
+:root[data-palette="christmas"] {
+  --signal: #0C1814;
+  --ink: #F2EEE6;
+  --signal-rgb: 12, 24, 20;
+  --ink-rgb: 242, 238, 230;
+  --alt-ground: #152620;
+  --alt-ground-rgb: 21, 38, 32;
+  --xmas-gold: #DFB864;
+  --xmas-berry: #E55C5C;
+  --xmas-frost: #F2EEE6;
+}
+
 :root[data-palette="newsprint"] {
   --signal: #ECE7DC;
   --ink: #161514;
@@ -898,12 +912,14 @@ html.js .hero-entrance.is-entered {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  padding: 0.8rem 1.4rem;
-  min-height: 46px;
+  gap: 0.5rem;
+  padding: 0.72rem 1.25rem;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  white-space: nowrap;
   border: 1px solid var(--fg);
   transition:
     transform var(--transition-out),
@@ -1552,13 +1568,16 @@ html.js .story-section.is-story-active .story-tick.is-current {
 .sim-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 0.55rem 0.95rem;
   min-height: 44px;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 500;
-  background: var(--ground);
+  line-height: 1;
+  white-space: nowrap;
+  background: transparent;
   color: var(--fg);
   border: 1px solid var(--fg);
   transition:
@@ -1649,11 +1668,16 @@ html.js .story-section.is-story-active .story-tick.is-current {
 
 .sim-seg-btn {
   min-height: 44px;
-  padding: 0.45rem 0.75rem;
+  padding: 0.45rem 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 500;
-  background: var(--ground);
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   color: var(--fg);
   border-right: 1px solid var(--fg);
   transition:
@@ -2347,19 +2371,18 @@ html.js .story-section.is-story-active .story-tick.is-current {
 
 .project-footer {
   margin-top: auto;
-  padding-top: 1.25rem;
+  padding-top: 1.15rem;
   border-top: 1px solid var(--fg);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
 }
 
 .project-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .project-actions {
@@ -2374,12 +2397,14 @@ html.js .story-section.is-story-active .story-tick.is-current {
   font-size: 0.8125rem;
   font-family: var(--font-mono);
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   min-height: 44px;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 1rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   text-decoration: none;
   border: 1px solid var(--fg);
   transition:
@@ -2928,8 +2953,13 @@ a.contact-channel-card {
   font-family: inherit;
   font-size: inherit;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 0.35rem 0.65rem;
+  padding: 0.45rem 0.85rem;
   border: 1px solid var(--fg);
   transition: color var(--transition-out), background-color var(--transition-out);
 }
@@ -3382,8 +3412,10 @@ a.contact-channel-card {
 .mobile-drawer-palette-btn {
   width: 100%;
   justify-content: center;
-  padding: 0.75rem 0.75rem;
+  padding: 0.65rem 0.75rem;
   font-size: 0.85rem;
+  line-height: 1;
+  white-space: nowrap;
   min-height: 44px;
 }
 
@@ -4679,4 +4711,356 @@ section[tabindex="-1"]:focus {
   color: var(--fg);
   text-transform: none;
   flex-basis: 100%;
+}
+
+/* ==========================================================================
+   CHRISTMAS DARK THEME (default palette: deep pine + spruce + warm snow)
+   Keeps alternating sections, modals, drawers, terminal, and telemetry dark
+   while leaving Newsprint, Ice, and Signal untouched.
+   ========================================================================== */
+:root[data-palette="christmas"] [data-ground="ink"] {
+  --ground: var(--alt-ground);
+  --fg: var(--ink);
+  --rule: var(--ink);
+  --rule-soft: var(--ink-25);
+  --grid-line: var(--ink-14);
+  --surface-hover: var(--ink-06);
+  background-color: var(--alt-ground);
+  color: var(--ink);
+}
+
+:root[data-palette="christmas"] [data-ground="ink"]::before {
+  background-image:
+    linear-gradient(to right, var(--ink-14) 1px, transparent 1px),
+    linear-gradient(to left, var(--ink-14) 1px, transparent 1px);
+}
+
+:root[data-palette="christmas"] [data-ground="ink"] ::selection {
+  background: var(--ink);
+  color: var(--alt-ground);
+}
+
+:root[data-palette="christmas"] .navbar-wrapper.is-inverted {
+  --nav-bg: var(--alt-ground);
+  --nav-fg: var(--ink);
+  --nav-hover-bg: var(--ink-06);
+}
+
+:root[data-palette="christmas"] .dissolve[data-from="ink"] {
+  background-color: var(--alt-ground);
+}
+
+html.js[data-palette="christmas"] .story-section.is-story-active .story-progress-rail,
+:root[data-palette="christmas"] .story-progress-rail {
+  border-top-color: var(--ink-25);
+}
+
+html.js[data-palette="christmas"] .story-section.is-story-active .story-tick {
+  border-color: var(--ink);
+}
+
+html.js[data-palette="christmas"] .story-section.is-story-active .story-tick.is-past {
+  background: var(--ink-25);
+}
+
+html.js[data-palette="christmas"] .story-section.is-story-active .story-tick.is-current {
+  background: var(--xmas-gold);
+  border-color: var(--xmas-gold);
+}
+
+/* Keep dark-chrome panels, #request-story, terminal, mobile drawer, modals,
+   telemetry, and inline SVGs crisp & high-contrast in Christmas mode. */
+:root[data-palette="christmas"] .navbar-wrapper.is-inverted .nav-brand .app-icon--stick {
+  border-color: var(--ink);
+}
+
+:root[data-palette="christmas"] .story-svg {
+  background: var(--alt-ground);
+  border-color: var(--ink-25);
+}
+
+:root[data-palette="christmas"] .story-grid-line,
+:root[data-palette="christmas"] .story-conn,
+:root[data-palette="christmas"] .story-capsule-outline,
+:root[data-palette="christmas"] .story-svg--desktop .story-port-tick {
+  stroke: var(--ink);
+}
+
+:root[data-palette="christmas"] .story-capsule-outline {
+  fill: var(--alt-ground);
+}
+
+:root[data-palette="christmas"] .story-capsule-outline--emph {
+  fill: var(--ink);
+}
+
+:root[data-palette="christmas"] .story-capsule-label,
+:root[data-palette="christmas"] .story-port-label,
+:root[data-palette="christmas"] .story-format-tag,
+:root[data-palette="christmas"] .story-packet {
+  fill: var(--ink);
+}
+
+:root[data-palette="christmas"] .story-capsule-label--emph {
+  fill: var(--alt-ground);
+}
+
+html.js[data-palette="christmas"] .story-section.is-story-active .story-scene-text {
+  color: var(--ink);
+}
+
+:root[data-palette="christmas"] .project-visual-frame {
+  background: var(--signal);
+  border-color: var(--ink-25);
+}
+
+:root[data-palette="christmas"] .project-visual-frame[data-reveal-mask="cowork"] .project-visual-svg {
+  /* Flip local token aliases inside the inline SVG so it stays deep pine + snow */
+  --signal: #F2EEE6;
+  --ink: #0C1814;
+}
+
+@media (max-width: 600px) {
+  :root[data-palette="christmas"] .project-visual-frame[data-reveal-mask="cowork"] .loop-steps {
+    background: var(--signal);
+    color: var(--ink);
+    border: 1px solid var(--ink-25);
+  }
+}
+
+:root[data-palette="christmas"] .terminal-modal,
+:root[data-palette="christmas"] .terminal-top-bar,
+:root[data-palette="christmas"] .terminal-quick-bar,
+:root[data-palette="christmas"] .terminal-input-row,
+:root[data-palette="christmas"] .mobile-drawer,
+:root[data-palette="christmas"] .modal-window,
+:root[data-palette="christmas"] .toast,
+:root[data-palette="christmas"] .sim-telemetry-panel,
+:root[data-palette="christmas"] .telemetry-log-output,
+:root[data-palette="christmas"] .skip-link {
+  background: var(--alt-ground);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+:root[data-palette="christmas"] .sim-telemetry-panel .sim-tab-action {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+:root[data-palette="christmas"] .terminal-body {
+  --term-fg: var(--ink);
+  --term-bg: var(--alt-ground);
+  color: var(--ink);
+}
+
+:root[data-palette="christmas"] .terminal-top-bar,
+:root[data-palette="christmas"] .mobile-drawer-header,
+:root[data-palette="christmas"] .telemetry-tabs {
+  border-bottom-color: var(--ink-25);
+}
+
+:root[data-palette="christmas"] .terminal-quick-bar,
+:root[data-palette="christmas"] .terminal-input-row,
+:root[data-palette="christmas"] .mobile-drawer-actions {
+  border-top-color: var(--ink-25);
+}
+
+:root[data-palette="christmas"] .terminal-title,
+:root[data-palette="christmas"] .terminal-close-btn,
+:root[data-palette="christmas"] .mobile-drawer .icon-btn,
+:root[data-palette="christmas"] .mobile-nav-link,
+:root[data-palette="christmas"] .toast svg,
+:root[data-palette="christmas"] .drone-modal-title,
+:root[data-palette="christmas"] .tab-btn,
+:root[data-palette="christmas"] .telemetry-log-output .log-time,
+:root[data-palette="christmas"] .telemetry-log-output .log-level-info,
+:root[data-palette="christmas"] .telemetry-log-output .log-level-metric,
+:root[data-palette="christmas"] .telemetry-log-output .log-highlight {
+  color: var(--ink);
+}
+
+:root[data-palette="christmas"] .terminal-close-btn,
+:root[data-palette="christmas"] .mobile-drawer .icon-btn,
+:root[data-palette="christmas"] .mobile-nav-link,
+:root[data-palette="christmas"] #drone-swarm-canvas {
+  border-color: var(--ink);
+}
+
+:root[data-palette="christmas"] .term-dot,
+:root[data-palette="christmas"] .mobile-drawer .brand-dot {
+  background: var(--xmas-gold);
+}
+
+:root[data-palette="christmas"] .term-dot:first-child {
+  background: var(--xmas-berry);
+}
+
+:root[data-palette="christmas"] .tab-btn.active,
+:root[data-palette="christmas"] .telemetry-log-output .log-level-warn {
+  background: var(--ink);
+  color: var(--alt-ground);
+  border-color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-palette="christmas"] .terminal-close-btn:hover,
+  :root[data-palette="christmas"] .term-quick-btn:hover,
+  :root[data-palette="christmas"] .sim-telemetry-panel .sim-tab-action:hover {
+    background: var(--ink);
+    color: var(--alt-ground);
+  }
+  :root[data-palette="christmas"] .tab-btn:not(.active):hover {
+    border-color: var(--ink);
+  }
+  :root[data-palette="christmas"] .mobile-nav-link:hover {
+    background: var(--ink);
+    color: var(--alt-ground);
+  }
+}
+
+:root[data-palette="christmas"] .mobile-drawer {
+  --ground: var(--alt-ground);
+  --fg: var(--ink);
+}
+
+:root[data-palette="christmas"] .modal-backdrop {
+  background: rgba(5, 11, 9, 0.86);
+}
+
+:root[data-palette="christmas"] .terminal-input,
+:root[data-palette="christmas"] .terminal-prompt-sym,
+:root[data-palette="christmas"] .drone-modal-desc,
+:root[data-palette="christmas"] .drone-modal-meta,
+:root[data-palette="christmas"] .modal-close-icon {
+  color: var(--ink);
+}
+
+:root[data-palette="christmas"] .modal-close-icon {
+  border-color: var(--ink);
+}
+
+:root[data-palette="christmas"] .terminal-input::placeholder {
+  color: rgba(242, 238, 230, 0.68);
+}
+
+:root[data-palette="christmas"] .term-quick-btn {
+  color: var(--ink);
+  border-color: var(--ink-25);
+  background: transparent;
+  line-height: 1;
+}
+
+:root[data-palette="christmas"] .mobile-drawer .btn-secondary {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: transparent;
+}
+
+:root[data-palette="christmas"] .mobile-drawer .btn-primary {
+  background: var(--ink);
+  color: var(--alt-ground);
+  border-color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-palette="christmas"] .modal-close-icon:hover {
+    background: var(--ink);
+    color: var(--alt-ground);
+  }
+}
+
+/* Snow canvas overlay (active only in christmas palette) */
+#christmas-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 90;
+  display: none;
+}
+
+:root[data-palette="christmas"] #christmas-snow {
+  display: block;
+}
+
+/* Subtle twinkling navbar string lights (visible only in christmas palette) */
+.xmas-lights {
+  display: none;
+}
+
+:root[data-palette="christmas"] .xmas-lights {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  pointer-events: none;
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle 2.5px at 5% 6px, var(--xmas-gold) 0 65%, transparent 100%),
+    radial-gradient(circle 2.5px at 21% 7px, var(--xmas-berry) 0 65%, transparent 100%),
+    radial-gradient(circle 2.2px at 38% 5px, var(--xmas-frost) 0 65%, transparent 100%),
+    radial-gradient(circle 2.5px at 55% 7px, var(--xmas-gold) 0 65%, transparent 100%),
+    radial-gradient(circle 2.5px at 72% 6px, var(--xmas-berry) 0 65%, transparent 100%),
+    radial-gradient(circle 2.2px at 88% 7px, var(--xmas-frost) 0 65%, transparent 100%);
+  background-repeat: repeat-x;
+  background-size: 280px 12px;
+  opacity: 0.9;
+}
+
+:root[data-palette="christmas"] .xmas-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 5px at 5% 6px, rgba(223, 184, 100, 0.38) 0%, transparent 100%),
+    radial-gradient(circle 5px at 21% 7px, rgba(229, 92, 92, 0.36) 0%, transparent 100%),
+    radial-gradient(circle 4.5px at 38% 5px, rgba(242, 238, 230, 0.30) 0%, transparent 100%),
+    radial-gradient(circle 5px at 55% 7px, rgba(223, 184, 100, 0.38) 0%, transparent 100%),
+    radial-gradient(circle 5px at 72% 6px, rgba(229, 92, 92, 0.36) 0%, transparent 100%),
+    radial-gradient(circle 4.5px at 88% 7px, rgba(242, 238, 230, 0.30) 0%, transparent 100%);
+  background-repeat: repeat-x;
+  background-size: 280px 12px;
+  animation: xmasTwinkle 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes xmasTwinkle {
+  0% { opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+/* Subtle settled snow dusting along the top rule of the hero title band */
+:root[data-palette="christmas"] .hero-title-band {
+  position: relative;
+}
+
+:root[data-palette="christmas"] .hero-title-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.85;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 8' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H240 V3 C224 6 208 2 192 5 C174 8 156 2 138 4 C118 7 102 1 84 5 C64 8 46 2 28 4 C14 6 6 2 0 3 Z' fill='%23F2EEE6'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 240px 7px;
+}
+
+html.reduced-motion .xmas-lights::after {
+  animation: none !important;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights::after {
+    animation: none !important;
+    opacity: 0.7;
+  }
 }
